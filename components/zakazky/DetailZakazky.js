@@ -284,33 +284,56 @@ export default function DetailZakazky({
 
           {zakazka.etapy && zakazka.etapy.length > 0 ? (
             <div className="space-y-3">
-              {zakazka.etapy.map(etapa => (
-                <div
-                  key={etapa.id}
-                  className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 cursor-pointer transition"
-                  onClick={() => onDetailEtapy(etapa)}
-                >
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-gray-800 mb-1">{etapa.nazov}</h3>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <span>📦 {etapa.dielce?.length || 0} dielcov</span>
-                        {etapa.hmotnostPodlaVykazu && (
-                          <span>⚖️ {etapa.hmotnostPodlaVykazu} kg</span>
-                        )}
-                        {etapa.datumUkoncenia && (
-                          <span>📅 {new Date(etapa.datumUkoncenia).toLocaleDateString('sk-SK')}</span>
-                        )}
+              {zakazka.etapy.map(etapa => {
+                const brany = [
+                  { label: 'VTD odsúhlasená', ok: !!etapa.vtd_schvalena },
+                  { label: 'Materiál na výrobu objednaný', ok: !!etapa.material_vyroby_objednany },
+                  { label: 'Montážny materiál objednaný', ok: !!etapa.material_montaze_objednany },
+                  { label: 'Doprava zabezpečená', ok: !!etapa.doprava_zabezpecena },
+                ];
+                const chybajucaBrana = brany.find(b => !b.ok) || null;
+                return (
+                  <div
+                    key={etapa.id}
+                    className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 cursor-pointer transition"
+                    onClick={() => onDetailEtapy(etapa)}
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold text-gray-800">{etapa.nazov}</h3>
+                          {etapa.tag && (
+                            <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">{etapa.tag}</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-4 text-sm text-gray-600 flex-wrap">
+                          <span>📦 {etapa.dielce?.length || 0} dielcov</span>
+                          {etapa.hmotnostPodlaVykazu && (
+                            <span>⚖️ {etapa.hmotnostPodlaVykazu} kg</span>
+                          )}
+                          {etapa.datumUkoncenia && (
+                            <span>📅 {new Date(etapa.datumUkoncenia).toLocaleDateString('sk-SK')}</span>
+                          )}
+                          {chybajucaBrana ? (
+                            <span className="text-xs font-medium bg-red-100 text-red-700 px-2 py-0.5 rounded">
+                              Čaká na: {chybajucaBrana.label}
+                            </span>
+                          ) : (
+                            <span className="text-xs font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded">
+                              Brány OK
+                            </span>
+                          )}
+                        </div>
                       </div>
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        stavyEtap[etapa.stav]?.farba || 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {stavyEtap[etapa.stav]?.label || 'Plánované'}
+                      </span>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      stavyEtap[etapa.stav]?.farba || 'bg-gray-100 text-gray-700'
-                    }`}>
-                      {stavyEtap[etapa.stav]?.label || 'Plánované'}
-                    </span>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="text-center py-8 text-gray-500">
