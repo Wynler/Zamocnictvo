@@ -159,6 +159,7 @@ export default function Todolist({ onSpat }) {
                     </span>
                     <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{KATEGORIE[u.kategoria] || u.kategoria}</span>
                     {u.zakazkaNazov && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{u.zakazkaNazov}</span>}
+                    {u.tag && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{u.tag}</span>}
                     {u.termin && <span className="text-xs text-gray-500">do {formatDatum(u.termin)}</span>}
                     {u.zavisi_na_inom && (
                       <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded">
