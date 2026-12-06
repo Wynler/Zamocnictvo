@@ -185,6 +185,13 @@ export default function NovaEtapa({
                   )}
                 </div>
               </div>
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Spojovací materiál</label>
+                <textarea value={novaEtapa.spojovaciMaterial || ''}
+                  onChange={(e) => setNovaEtapa({...novaEtapa, spojovaciMaterial: e.target.value})}
+                  rows={2} className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  placeholder="napr. Kotviť na závitovú tyč M8x100, celkom 286 ks. Klobučikové matky M8 + podložky vo farbe." />
+              </div>
             </div>
 
             {/* MONTÁŽ */}

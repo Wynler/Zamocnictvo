@@ -260,6 +260,13 @@ export default function DetailEtapy({
                     )}
                   </div>
                 </div>
+                <div className="mt-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Spojovací materiál</label>
+                  <textarea value={editovanaEtapa.spojovaciMaterial || ''}
+                    onChange={(e) => setEditovanaEtapa({...editovanaEtapa, spojovaciMaterial: e.target.value})}
+                    rows={2} className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    placeholder="napr. Kotviť na závitovú tyč M8x100, celkom 286 ks. Klobučikové matky M8 + podložky vo farbe." />
+                </div>
               </div>
 
               {/* MONTÁŽ */}
@@ -466,6 +473,12 @@ export default function DetailEtapy({
                 <div>
                   <span className="text-gray-600">Pieskovanie:</span>
                   <span className="ml-2 font-medium">áno</span>
+                </div>
+              )}
+              {aktualnaEtapa.spojovaciMaterial && (
+                <div className="md:col-span-2">
+                  <span className="text-gray-600">Spojovací materiál:</span>
+                  <span className="ml-2 font-medium">{aktualnaEtapa.spojovaciMaterial}</span>
                 </div>
               )}
               {aktualnaEtapa.popis && (
