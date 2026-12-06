@@ -1,66 +1,198 @@
 'use client'
-import { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, RefreshCw, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
-import { nacitajTimelineVyroby } from '../../lib/api/timeline';
-import { aktualizujCast } from '../../lib/api/casti';
-import { nastavKapacitu } from '../../lib/api/kapacita';
-import { iso, jePracovny, pridajPracovneDni } from '../../lib/planovanie/kalendar';
+import { useState, useEffect } from 'react';
+import { ArrowLeft, RefreshCw, Plus, Check, Trash2 } from 'lucide-react';
+import { nacitajPrehladVyroby } from '../../lib/api/timeline';
+import { nacitajMontaze, pridajMontaz, prepniStavMontaze, vymazMontaz } from '../../lib/api/montaze';
+import PrehladKapacity from './PrehladKapacity';
 
-const DAY = 86400000;
-const DEFAULT_KAPACITA = 8;
-const LABEL_W = 300;
-const DAY_W = 48;
-const ROW_H = 60;
-const ETAPA_H = 34;
-const BAR_H = 22;
-
-const VIKEND_PRUH = 'repeating-linear-gradient(135deg, #D6D9DE 0px, #D6D9DE 4px, #E9EBEE 4px, #E9EBEE 10px)';
-
-function fmt(date) {
-  const d = new Date(date);
-  return `${d.getDate()}.${d.getMonth() + 1}.`;
+function formatDatum(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('sk-SK');
 }
 
-// Rozdelí interval start–koniec na súvislé úseky pracovných dní (víkendy = medzera)
-function pracovneSegmenty(startIso, koniecIso) {
-  const koniec = new Date(koniecIso);
-  koniec.setHours(0, 0, 0, 0);
-  let d = new Date(startIso);
-  d.setHours(0, 0, 0, 0);
-  const segmenty = [];
-  let segStart = null;
-  let posledny = null;
-
-  while (d <= koniec) {
-    if (jePracovny(d)) {
-      if (!segStart) segStart = new Date(d);
-      posledny = new Date(d);
-    } else if (segStart) {
-      segmenty.push([iso(segStart), iso(posledny)]);
-      segStart = null;
-    }
-    d = new Date(d.getTime() + DAY);
+function StavBrany({ etapa }) {
+  if (etapa.chybajucaBrana) {
+    return (
+      <span className="text-xs font-medium bg-red-100 text-red-700 px-2 py-0.5 rounded whitespace-nowrap">
+        Čaká na: {etapa.chybajucaBrana.label}
+      </span>
+    );
   }
-  if (segStart) segmenty.push([iso(segStart), iso(posledny)]);
-  return segmenty;
+  return (
+    <span className="text-xs font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded whitespace-nowrap">
+      Brány OK
+    </span>
+  );
+}
+
+function SekciaVyroba({ zakazky }) {
+  if (zakazky.length === 0) {
+    return <p className="text-center text-gray-400 py-8">Žiadne aktívne zákazky.</p>;
+  }
+
+  return (
+    <div className="space-y-6">
+      {zakazky.map(z => {
+        if (!z.etapy || z.etapy.length === 0) return null;
+
+        // Zoskup etapy podľa tagu (budova / typ práce)
+        const poTagu = {};
+        for (const e of z.etapy) {
+          const key = e.tag || 'Bez štítku';
+          if (!poTagu[key]) poTagu[key] = [];
+          poTagu[key].push(e);
+        }
+
+        return (
+          <div key={z.id} className="bg-white rounded-lg shadow overflow-hidden">
+            <div className="bg-gray-800 text-white px-4 py-2.5">
+              <h3 className="font-bold">{z.nazov}</h3>
+            </div>
+            <div className="divide-y divide-gray-100">
+              {Object.entries(poTagu).map(([tag, etapy]) => (
+                <div key={tag} className="p-3">
+                  <p className="text-xs font-semibold text-gray-400 uppercase mb-2">{tag}</p>
+                  <div className="space-y-2">
+                    {etapy.map(e => (
+                      <div key={e.id} className="flex items-center justify-between gap-3 bg-gray-50 rounded-lg px-3 py-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-gray-800 truncate">{e.nazov}</p>
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            Výroba: {formatDatum(e.datum_vyroby_od)} – {formatDatum(e.datum_vyroby_do)}
+                            {e.datum_povrchovej_upravy_od && ` · Povrch do ${formatDatum(e.datum_povrchovej_upravy_do)}`}
+                            {' · '}Montáž:{' '}
+                            {e.montaz_pevny_od
+                              ? `${formatDatum(e.montaz_pevny_od)} – ${formatDatum(e.montaz_pevny_do)} (pevný termín)`
+                              : `${formatDatum(e.datum_montaze_od)} – ${formatDatum(e.datum_montaze_do)}`}
+                          </p>
+                        </div>
+                        <StavBrany etapa={e} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function SekciaMontaze({ montaze, zakazky, onZmenaStavu, onVymazat, onPridat }) {
+  const [novaMontaz, setNovaMontaz] = useState({ nazov: '', zakazkaId: '', tag: '', termin: '', zavisiNaInom: false, zavislostPopis: '' });
+  const [ukladam, setUkladam] = useState(false);
+
+  async function handlePridat() {
+    if (!novaMontaz.nazov.trim() || !novaMontaz.zakazkaId) {
+      alert('Vyplň názov a zákazku');
+      return;
+    }
+    setUkladam(true);
+    try {
+      await onPridat(novaMontaz);
+      setNovaMontaz({ nazov: '', zakazkaId: '', tag: '', termin: '', zavisiNaInom: false, zavislostPopis: '' });
+    } finally {
+      setUkladam(false);
+    }
+  }
+
+  const stavFarba = {
+    planovane: 'bg-gray-100 text-gray-600',
+    prebieha: 'bg-blue-100 text-blue-700',
+    hotovo: 'bg-green-100 text-green-700'
+  };
+
+  return (
+    <div>
+      <div className="bg-white rounded-lg shadow p-4 mb-4">
+        <p className="text-sm font-semibold text-gray-600 mb-2">Nová montáž</p>
+        <div className="grid md:grid-cols-6 gap-2">
+          <input type="text" placeholder="Názov (napr. Zábradlia pavlač - dlhšia strana)" value={novaMontaz.nazov}
+            onChange={e => setNovaMontaz({ ...novaMontaz, nazov: e.target.value })}
+            className="md:col-span-2 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <select value={novaMontaz.zakazkaId} onChange={e => setNovaMontaz({ ...novaMontaz, zakazkaId: e.target.value })}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <option value="">Zákazka...</option>
+            {zakazky.map(z => <option key={z.id} value={z.id}>{z.nazov}</option>)}
+          </select>
+          <input type="text" placeholder="Štítok/budova" value={novaMontaz.tag}
+            onChange={e => setNovaMontaz({ ...novaMontaz, tag: e.target.value })}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <input type="date" value={novaMontaz.termin}
+            onChange={e => setNovaMontaz({ ...novaMontaz, termin: e.target.value })}
+            className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <button onClick={handlePridat} disabled={ukladam}
+            className="flex items-center justify-center gap-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
+            <Plus size={16} /> Pridať
+          </button>
+        </div>
+        <label className="flex items-center gap-2 text-xs text-gray-500 mt-2">
+          <input type="checkbox" checked={novaMontaz.zavisiNaInom}
+            onChange={e => setNovaMontaz({ ...novaMontaz, zavisiNaInom: e.target.checked })} />
+          Závisí na inom (napr. iná firma)
+        </label>
+        {novaMontaz.zavisiNaInom && (
+          <input type="text" placeholder="Na čom závisí (napr. dlažba - iná firma)"
+            value={novaMontaz.zavislostPopis}
+            onChange={e => setNovaMontaz({ ...novaMontaz, zavislostPopis: e.target.value })}
+            className="mt-1 w-full px-3 py-1.5 border border-gray-300 rounded-lg text-xs" />
+        )}
+      </div>
+
+      {montaze.length === 0 ? (
+        <p className="text-center text-gray-400 py-8">Žiadne montáže zatiaľ naplánované.</p>
+      ) : (
+        <div className="space-y-2">
+          {montaze.map(m => (
+            <div key={m.id} className={`bg-white rounded-lg shadow-sm border p-3 flex items-start gap-3 ${m.stav === 'hotovo' ? 'opacity-50' : ''}`}>
+              <button onClick={() => onZmenaStavu(m)}
+                className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${m.stav === 'hotovo' ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
+                {m.stav === 'hotovo' && <Check size={14} />}
+              </button>
+              <div className="flex-1 min-w-0">
+                <p className={`text-sm font-medium text-gray-800 ${m.stav === 'hotovo' ? 'line-through' : ''}`}>{m.nazov}</p>
+                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                  {m.zakazkaNazov && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{m.zakazkaNazov}</span>}
+                  {m.tag && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{m.tag}</span>}
+                  <span className={`text-xs px-2 py-0.5 rounded ${stavFarba[m.stav] || stavFarba.planovane}`}>{m.stav}</span>
+                  {m.termin && <span className="text-xs text-gray-500">termín: {formatDatum(m.termin)}</span>}
+                  {m.zavisi_na_inom && (
+                    <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded">
+                      čaká na: {m.zavislost_popis || 'niekoho iného'}
+                    </span>
+                  )}
+                  {m.etapyNazvy?.length > 0 && (
+                    <span className="text-xs text-gray-400">z: {m.etapyNazvy.join(', ')}</span>
+                  )}
+                </div>
+              </div>
+              <button onClick={() => onVymazat(m.id)} className="text-gray-300 hover:text-red-500 flex-shrink-0">
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function Timeline({ onSpat }) {
-  const [riadky, setRiadky] = useState([]);
-  const [kapacita, setKapacita] = useState({});
+  const [tab, setTab] = useState('vyroba');
+  const [zakazky, setZakazky] = useState([]);
+  const [montaze, setMontaze] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [offsetDni, setOffsetDni] = useState(-3);
-  const [rozsahDni, setRozsahDni] = useState(28);
-  const [ukladam, setUkladam] = useState(null);
 
   useEffect(() => { nacitaj(); }, []);
 
   async function nacitaj() {
     setLoading(true);
     try {
-      const data = await nacitajTimelineVyroby();
-      setRiadky(data.riadky);
-      setKapacita(data.kapacita);
+      const [vyroba, m] = await Promise.all([nacitajPrehladVyroby(), nacitajMontaze()]);
+      setZakazky(vyroba);
+      setMontaze(m);
     } catch (err) {
       alert('Chyba: ' + err.message);
     } finally {
@@ -68,328 +200,77 @@ export default function Timeline({ onSpat }) {
     }
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const axisStart = new Date(today.getTime() + offsetDni * DAY);
-
-  const dni = useMemo(() => {
-    const pole = [];
-    for (let i = 0; i < rozsahDni; i++) pole.push(new Date(axisStart.getTime() + i * DAY));
-    return pole;
-  }, [offsetDni, rozsahDni]);
-
-  function p(datumIso) {
-    return (new Date(datumIso) - axisStart) / DAY / rozsahDni * 100;
-  }
-  const todayP = p(iso(today));
-
-  const zadeleniPoDnoch = useMemo(() => {
-    const mapa = {};
-    for (const d of dni) {
-      const key = iso(d);
-      let sucet = 0;
-      for (const r of riadky) {
-        if (r.blokovane || !r.start || !r.koniec) continue;
-        if (key >= r.start && key <= r.koniec) sucet += r.pocetLudi || 0;
-      }
-      mapa[key] = sucet;
-    }
-    return mapa;
-  }, [riadky, dni]);
-
-  const maxKapacita = useMemo(
-    () => Math.max(DEFAULT_KAPACITA, ...Object.values(kapacita), 0),
-    [kapacita]
-  );
-
-  async function handleZmenKapacity(datumIso, hodnota) {
-    const cislo = parseInt(hodnota) || 0;
-    setKapacita(prev => ({ ...prev, [datumIso]: cislo }));
+  async function handlePridatMontaz(novaMontaz) {
     try {
-      await nastavKapacitu(datumIso, cislo);
-    } catch (err) {
-      alert('Chyba pri ukladaní kapacity: ' + err.message);
-    }
-  }
-
-  async function handleZmenPocetLudi(castId, delta) {
-    const r = riadky.find(r => r.castId === castId);
-    const nove = Math.min(maxKapacita, Math.max(0, (r?.pocetLudi || 0) + delta));
-    setUkladam(castId);
-    try {
-      await aktualizujCast(castId, { pocetLudi: nove });
+      await pridajMontaz(novaMontaz);
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
-    } finally {
-      setUkladam(null);
     }
   }
 
-  async function handleNastavStart(castId, datum) {
-    setUkladam(castId);
+  async function handleZmenaStavuMontaze(m) {
     try {
-      await aktualizujCast(castId, { startOverride: datum || null });
+      await prepniStavMontaze(m.id, m.stav === 'hotovo' ? 'planovane' : 'hotovo');
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
-    } finally {
-      setUkladam(null);
     }
   }
 
-  if (loading) return (
-    <div className="min-h-screen bg-gray-50 p-6 flex items-center justify-center">
-      <p className="text-gray-400">Načítavam...</p>
-    </div>
-  );
-
-  // Zoskup riadky pod ich etapu (zachovaj poradie výskytu)
-  const zoskupene = [];
-  const videneEtapy = new Set();
-  for (const r of riadky) {
-    if (!videneEtapy.has(r.etapaId)) {
-      videneEtapy.add(r.etapaId);
-      zoskupene.push({ typ: 'etapa', etapaId: r.etapaId, nazov: r.etapaNazov, zakazkaNazov: r.zakazkaNazov, etapaTag: r.etapaTag, chybajucaBrana: r.chybajucaBrana });
+  async function handleVymazatMontaz(id) {
+    if (!confirm('Vymazať montáž?')) return;
+    try {
+      await vymazMontaz(id);
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
     }
-    zoskupene.push({ typ: 'cast', ...r });
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="max-w-none">
+    <div className="min-h-screen bg-gray-50 p-6">
+      <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
             <button onClick={onSpat} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
               <ArrowLeft size={20} /> Späť
             </button>
-            <h1 className="text-2xl font-bold text-gray-800">Timeline výroby</h1>
+            <h1 className="text-2xl font-bold text-gray-800">Timeline</h1>
           </div>
           <button onClick={nacitaj} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">
             <RefreshCw size={14} /> Obnoviť
           </button>
         </div>
 
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-
-          {/* Legenda */}
-          <div className="flex items-center gap-4 px-4 py-2 border-b border-gray-100 text-xs text-gray-500">
-            <span className="flex items-center gap-1.5"><span style={{ width: 14, height: 14, borderRadius: 3, background: '#3B6D11', display: 'inline-block' }} />Výroba</span>
-            <span className="flex items-center gap-1.5"><span style={{ width: 14, height: 14, borderRadius: 3, background: '#7C3AED', display: 'inline-block' }} />Povrchová úprava</span>
-            <span className="flex items-center gap-1.5"><span style={{ width: 14, height: 14, borderRadius: 3, background: VIKEND_PRUH, display: 'inline-block', border: '1px solid #D1D5DB' }} />Víkend</span>
-            <span className="flex items-center gap-1.5"><span style={{ width: 3, height: 14, background: '#DC2626', display: 'inline-block' }} />Dnes</span>
-          </div>
-
-          {/* Navigácia */}
-          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 bg-gray-50">
-            <button onClick={() => setOffsetDni(o => o - 14)} className="p-1.5 rounded hover:bg-gray-200 flex"><ChevronLeft size={14} /><ChevronLeft size={14} /></button>
-            <button onClick={() => setOffsetDni(o => o - 7)} className="p-1.5 rounded hover:bg-gray-200"><ChevronLeft size={14} /></button>
-            <button onClick={() => setOffsetDni(-3)} className="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-gray-100 font-medium">Dnes</button>
-            <button onClick={() => setOffsetDni(o => o + 7)} className="p-1.5 rounded hover:bg-gray-200"><ChevronRight size={14} /></button>
-            <button onClick={() => setOffsetDni(o => o + 14)} className="p-1.5 rounded hover:bg-gray-200 flex"><ChevronRight size={14} /><ChevronRight size={14} /></button>
-            <div className="ml-auto flex items-center gap-1.5 text-xs text-gray-500">
-              <span className="mr-1">Rozsah:</span>
-              {[14, 28, 42, 60].map(r => (
-                <button key={r} onClick={() => setRozsahDni(r)}
-                  className={`px-2.5 py-1 rounded border text-xs ${rozsahDni === r ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-300 hover:bg-gray-100'}`}>
-                  {r}d
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ overflowX: 'auto' }}>
-            <div style={{ minWidth: LABEL_W + dni.length * DAY_W, position: 'relative' }}>
-
-              {/* Víkendy (preškrtnuté), denné mriežkové čiary a čiara dneška — cez celú výšku tabuľky */}
-              <div style={{ position: 'absolute', left: LABEL_W, right: 0, top: 0, bottom: 0, zIndex: 0, pointerEvents: 'none' }}>
-                {dni.map((d, i) => !jePracovny(d) && (
-                  <div key={`v-${i}`} style={{
-                    position: 'absolute', left: `${(i / dni.length) * 100}%`, width: `${(1 / dni.length) * 100}%`,
-                    top: 0, bottom: 0, background: VIKEND_PRUH
-                  }} />
-                ))}
-                {dni.map((d, i) => (
-                  <div key={`g-${i}`} style={{
-                    position: 'absolute', left: `${(i / dni.length) * 100}%`, top: 0, bottom: 0, width: 1, background: '#E5E7EB'
-                  }} />
-                ))}
-                {todayP >= 0 && todayP <= 100 && (
-                  <div style={{ position: 'absolute', left: `${todayP}%`, top: 0, bottom: 0, width: 3, background: '#DC2626' }} />
-                )}
-              </div>
-
-              <div style={{ position: 'relative', zIndex: 1 }}>
-
-                {/* Dátumy */}
-                <div className="flex border-b border-gray-200">
-                  <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-200" />
-                  {dni.map((d, i) => {
-                    const isTod = d.toDateString() === today.toDateString();
-                    return (
-                      <div key={i} style={{ width: DAY_W, flexShrink: 0 }}
-                        className={`text-center py-1.5 text-xs ${isTod ? 'font-bold text-red-600' : jePracovny(d) ? 'text-gray-600' : 'text-gray-400'}`}>
-                        {fmt(d)}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Riadky: etapy + časti */}
-                {zoskupene.length === 0 ? (
-                  <div className="p-8 text-center text-gray-400 text-sm">
-                    Žiadne časti na naplánovanie. Rozdeľ etapu na časti v jej detaile.
-                  </div>
-                ) : zoskupene.map((r) => {
-                  if (r.typ === 'etapa') {
-                    return (
-                      <div key={`e-${r.etapaId}`} className="flex items-center border-b border-gray-200" style={{ height: ETAPA_H, background: '#F3F4F6' }}>
-                        <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3 flex items-center gap-2">
-                          <span className="text-sm font-bold text-gray-800 uppercase tracking-wide truncate">
-                            {r.zakazkaNazov} — {r.nazov}
-                          </span>
-                          {r.etapaTag && (
-                            <span className="text-xs font-normal normal-case bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded flex-shrink-0">{r.etapaTag}</span>
-                          )}
-                        </div>
-                        <div className="flex-1 flex items-center">
-                          {r.chybajucaBrana && (
-                            <span className="text-xs font-medium normal-case bg-red-100 text-red-700 px-2 py-0.5 rounded">
-                              Čaká na: {r.chybajucaBrana.label}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  const vyrobaSeg = (!r.blokovane && r.start && r.koniec) ? pracovneSegmenty(r.start, r.koniec) : [];
-                  const povrchOd = (!r.blokovane && r.koniec) ? r.koniec : null;
-                  const povrchDo = (povrchOd && r.etapaPovrchDni > 0) ? pridajPracovneDni(povrchOd, r.etapaPovrchDni - 1) : null;
-                  const povrchSeg = (povrchOd && povrchDo) ? pracovneSegmenty(povrchOd, povrchDo) : [];
-
-                  return (
-                    <div key={r.castId} className="flex items-center border-b border-gray-100 hover:bg-white" style={{ height: ROW_H }}>
-                      <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3 flex items-center gap-2 border-r border-gray-200 bg-white">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm text-gray-700 truncate">{r.castNazov}</p>
-                          <p className="text-xs text-gray-400">
-                            {r.hodiny != null ? `${Math.round(r.hodiny * 10) / 10} h` : ''}
-                            {r.dni != null ? ` · ${r.dni} dní` : ''}
-                            {r.etapaPovrchDni > 0 ? ` · povrch ${r.etapaPovrchDni} dní` : ''}
-                          </p>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <input type="date" value={r.startOverride || r.start || ''}
-                              onChange={e => handleNastavStart(r.castId, e.target.value)}
-                              className={`w-32 text-xs border rounded px-1.5 py-1 ${r.blokovane ? 'border-red-300' : 'border-gray-300'}`} />
-                            {r.startOverride && (
-                              <button onClick={() => handleNastavStart(r.castId, null)} className="text-xs text-blue-500 hover:underline whitespace-nowrap">
-                                zrušiť
-                              </button>
-                            )}
-                          </div>
-                          {r.blokovane && (
-                            <p className="text-xs text-red-500 font-medium mt-0.5">Stojí — chýbajú ľudia</p>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1 flex-shrink-0">
-                          <button onClick={() => handleZmenPocetLudi(r.castId, -1)} disabled={ukladam === r.castId}
-                            className="p-1 rounded border border-gray-300 hover:bg-gray-100 disabled:opacity-50">
-                            <Minus size={14} />
-                          </button>
-                          <span className="text-sm font-medium w-5 text-center">{r.pocetLudi}</span>
-                          <button onClick={() => handleZmenPocetLudi(r.castId, 1)} disabled={ukladam === r.castId || r.pocetLudi >= maxKapacita}
-                            className="p-1 rounded border border-gray-300 hover:bg-gray-100 disabled:opacity-50">
-                            <Plus size={14} />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="flex-1 relative" style={{ height: ROW_H }}>
-                        {vyrobaSeg.map(([segOd, segDo], i) => {
-                          const segStartP = p(segOd);
-                          const segKoniecP = p(segDo) + (1 / rozsahDni) * 100;
-                          if (segKoniecP < 0 || segStartP > 100) return null;
-                          return (
-                            <div key={`v-${i}`}
-                              title={`Výroba: ${fmt(segOd)} – ${fmt(segDo)}`}
-                              style={{
-                                position: 'absolute',
-                                left: `${Math.max(0, segStartP)}%`,
-                                width: `${Math.max(0.5, Math.min(100, segKoniecP) - Math.max(0, segStartP))}%`,
-                                top: '50%', transform: 'translateY(-50%)',
-                                height: BAR_H, borderRadius: 3,
-                                background: '#3B6D11'
-                              }}
-                            />
-                          );
-                        })}
-                        {povrchSeg.map(([segOd, segDo], i) => {
-                          const segStartP = p(segOd);
-                          const segKoniecP = p(segDo) + (1 / rozsahDni) * 100;
-                          if (segKoniecP < 0 || segStartP > 100) return null;
-                          return (
-                            <div key={`p-${i}`}
-                              title={`Povrchová úprava: ${fmt(segOd)} – ${fmt(segDo)}`}
-                              style={{
-                                position: 'absolute',
-                                left: `${Math.max(0, segStartP)}%`,
-                                width: `${Math.max(0.5, Math.min(100, segKoniecP) - Math.max(0, segStartP))}%`,
-                                top: '50%', transform: 'translateY(-50%)',
-                                height: BAR_H, borderRadius: 3,
-                                background: '#7C3AED',
-                                opacity: 0.6
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {/* Kapacita / deň — editovateľná */}
-                <div className="flex border-t-2 border-gray-300 bg-gray-50">
-                  <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-200 px-3 py-1.5 text-xs text-gray-500 flex items-center">
-                    Kapacita / deň
-                  </div>
-                  {dni.map((d, i) => {
-                    const key = iso(d);
-                    return (
-                      <div key={i} style={{ width: DAY_W, flexShrink: 0 }} className="py-1 flex justify-center">
-                        <input
-                          type="number" min="0"
-                          value={kapacita[key] ?? DEFAULT_KAPACITA}
-                          onChange={e => handleZmenKapacity(key, e.target.value)}
-                          className="w-9 text-center text-xs border border-gray-200 rounded"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Zadelení / deň */}
-                <div className="flex border-b border-gray-200 bg-gray-50">
-                  <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-200 px-3 py-1.5 text-xs text-gray-500 flex items-center">
-                    Zadelení / deň
-                  </div>
-                  {dni.map((d, i) => {
-                    const key = iso(d);
-                    const zadeleni = zadeleniPoDnoch[key] || 0;
-                    const kap = kapacita[key] ?? DEFAULT_KAPACITA;
-                    const over = zadeleni > kap;
-                    return (
-                      <div key={i} style={{ width: DAY_W, flexShrink: 0 }}
-                        className={`py-1.5 text-center text-xs font-medium ${over ? 'text-red-600 bg-red-50' : 'text-gray-600'}`}>
-                        {zadeleni}
-                      </div>
-                    );
-                  })}
-                </div>
-
-              </div>
-            </div>
-          </div>
+        <div className="flex gap-2 mb-4">
+          {[
+            { k: 'vyroba', l: 'Výroba' },
+            { k: 'montaze', l: 'Montáže' },
+            { k: 'kapacita', l: 'Kapacita (detail)' }
+          ].map(({ k, l }) => (
+            <button key={k} onClick={() => setTab(k)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === k ? 'bg-gray-800 text-white' : 'bg-white border border-gray-300 text-gray-600 hover:bg-gray-100'}`}>
+              {l}
+            </button>
+          ))}
         </div>
+
+        {loading ? (
+          <p className="text-center text-gray-400 py-12">Načítavam...</p>
+        ) : tab === 'vyroba' ? (
+          <SekciaVyroba zakazky={zakazky} />
+        ) : tab === 'montaze' ? (
+          <SekciaMontaze
+            montaze={montaze}
+            zakazky={zakazky}
+            onPridat={handlePridatMontaz}
+            onZmenaStavu={handleZmenaStavuMontaze}
+            onVymazat={handleVymazatMontaz}
+          />
+        ) : (
+          <PrehladKapacity />
+        )}
       </div>
     </div>
   );
