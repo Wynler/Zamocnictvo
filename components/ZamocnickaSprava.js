@@ -17,6 +17,7 @@ import DetailEtapy from './etapy/DetailEtapy';
 import DetailCasti from './casti/DetailCasti';
 import Timeline from './timeline/Timeline';
 import Todolist from './todolist/Todolist';
+import Kontakty from './kontakty/Kontakty';
 
 export default function ZamocnickaSprava() {
   // STATE
@@ -272,6 +273,7 @@ export default function ZamocnickaSprava() {
         onNovaZakazka={() => setZobrazenie('nova')}
         onTimeline={() => setZobrazenie('timeline')}
         onTodolist={() => setZobrazenie('todolist')}
+        onKontakty={() => setZobrazenie('kontakty')}
         onDetailZakazky={(zakazka) => {
           setAktualnaZakazka(zakazka);
           setZobrazenie('detail');
@@ -298,6 +300,12 @@ export default function ZamocnickaSprava() {
   if (zobrazenie === 'todolist') {
     return (
       <Todolist onSpat={() => setZobrazenie('zoznam')} />
+    );
+  }
+
+  if (zobrazenie === 'kontakty') {
+    return (
+      <Kontakty onSpat={() => setZobrazenie('zoznam')} />
     );
   }
 
