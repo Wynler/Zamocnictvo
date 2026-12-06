@@ -795,7 +795,11 @@ export default function DetailEtapy({
                           <td className="px-4 py-3 text-gray-600">{dielec.material || '-'}</td>
                           <td className="px-4 py-3 text-gray-600">{dielec.mnozstvo}</td>
                           <td className="px-4 py-3 text-gray-600">{dielec.hmotnostJednehoKs || '-'}</td>
-                          <td className="px-4 py-3 text-gray-600">{dielec.hmotnost_celkova || '-'}</td>
+                          <td className="px-4 py-3 text-gray-600">
+                            {dielec.hmotnostJednehoKs
+                              ? (Math.round(dielec.mnozstvo * dielec.hmotnostJednehoKs * 100) / 100)
+                              : (dielec.hmotnost_celkova || '-')}
+                          </td>
                           <td className="px-4 py-3">
                             <div className="flex gap-2">
                               <button onClick={() => onZacatEditovatDielec(dielec)} className="text-blue-600 hover:text-blue-700">
@@ -816,6 +820,21 @@ export default function DetailEtapy({
           ) : (
             <p className="text-center py-8 text-gray-500">Zatiaľ žiadne dielce</p>
           )}
+
+          {/* SÚHRN HMOTNOSTI — kvôli doprave */}
+          {aktualnaEtapa.dielce && aktualnaEtapa.dielce.length > 0 && (() => {
+            const celkovaHmotnost = aktualnaEtapa.dielce.reduce((s, d) => {
+              const h = d.hmotnostJednehoKs ? d.mnozstvo * d.hmotnostJednehoKs : (d.hmotnost_celkova || 0);
+              return s + (parseFloat(h) || 0);
+            }, 0);
+            return (
+              <div className="mt-3 flex justify-end">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2 text-sm font-medium text-blue-800">
+                  Spolu (na dopravu): {Math.round(celkovaHmotnost * 100) / 100} kg
+                </div>
+              </div>
+            );
+          })()}
 
           {/* PRIDAŤ DIELEC FORM */}
           <div className="bg-gray-50 rounded-lg p-4 mt-4">
