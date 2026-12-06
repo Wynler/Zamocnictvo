@@ -1,0 +1,160 @@
+'use client'
+import { useState, useEffect } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { nacitajMaterialEtapy, pridajMaterial, nastavStavMaterialu, vymazMaterial } from '../../lib/api/materialObjednavky';
+
+const STAVY = {
+  chyba: { label: 'Chýba', farba: 'bg-red-100 text-red-700' },
+  dopyt: { label: 'Dopyt', farba: 'bg-yellow-100 text-yellow-700' },
+  objednany: { label: 'Objednaný', farba: 'bg-blue-100 text-blue-700' },
+  dodany: { label: 'Dodaný', farba: 'bg-green-100 text-green-700' }
+};
+
+const PRAZDNY = { profil: '', mnozstvo: '', hmotnost: '', poznamka: '', stav: 'chyba' };
+
+export default function MaterialEtapy({ etapaId }) {
+  const [material, setMaterial] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [novy, setNovy] = useState(PRAZDNY);
+  const [showForm, setShowForm] = useState(false);
+
+  useEffect(() => { nacitaj(); }, [etapaId]);
+
+  async function nacitaj() {
+    setLoading(true);
+    try {
+      setMaterial(await nacitajMaterialEtapy(etapaId));
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handlePridat() {
+    if (!novy.profil.trim()) { alert('Vyplň profil'); return; }
+    try {
+      await pridajMaterial(etapaId, novy);
+      setNovy(PRAZDNY);
+      setShowForm(false);
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  async function handleZmenStav(id, stav) {
+    try {
+      await nastavStavMaterialu(id, stav);
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  async function handleVymazat(id) {
+    if (!confirm('Vymazať položku?')) return;
+    try {
+      await vymazMaterial(id);
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  if (loading) return null;
+  if (material.length === 0 && !showForm) {
+    return (
+      <div className="mt-4 pt-4 border-t">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-gray-500 uppercase">Materiál na objednanie</h3>
+          <button onClick={() => setShowForm(true)} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
+            <Plus size={14} /> Pridať položku
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Súhrn podľa stavu
+  const sucty = material.reduce((acc, m) => {
+    acc[m.stav] = (acc[m.stav] || 0) + 1;
+    return acc;
+  }, {});
+
+  return (
+    <div className="mt-4 pt-4 border-t">
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase">Materiál na objednanie</h3>
+        <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
+          <Plus size={14} /> Pridať položku
+        </button>
+      </div>
+
+      {/* SÚHRN STAVOV */}
+      <div className="flex flex-wrap gap-2 mb-3">
+        {Object.entries(STAVY).map(([k, { label, farba }]) => (
+          <span key={k} className={`text-xs font-medium px-2.5 py-1 rounded ${farba}`}>
+            {label}: {sucty[k] || 0}
+          </span>
+        ))}
+      </div>
+
+      {showForm && (
+        <div className="bg-gray-50 rounded-lg p-3 mb-3 grid md:grid-cols-5 gap-2">
+          <input type="text" placeholder="Profil" value={novy.profil}
+            onChange={e => setNovy({ ...novy, profil: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <input type="text" placeholder="Množstvo" value={novy.mnozstvo}
+            onChange={e => setNovy({ ...novy, mnozstvo: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <input type="number" step="0.01" placeholder="Hmotnosť kg" value={novy.hmotnost}
+            onChange={e => setNovy({ ...novy, hmotnost: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <input type="text" placeholder="Poznámka" value={novy.poznamka}
+            onChange={e => setNovy({ ...novy, poznamka: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <button onClick={handlePridat} className="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700">Uložiť</button>
+        </div>
+      )}
+
+      {material.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-gray-500 uppercase">
+                <th className="px-2 py-1.5">Profil</th>
+                <th className="px-2 py-1.5">Množstvo</th>
+                <th className="px-2 py-1.5">Hmotnosť kg</th>
+                <th className="px-2 py-1.5">Poznámka</th>
+                <th className="px-2 py-1.5">Stav</th>
+                <th className="px-2 py-1.5"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {material.map(m => (
+                <tr key={m.id}>
+                  <td className="px-2 py-2 font-medium text-gray-800">{m.profil}</td>
+                  <td className="px-2 py-2 text-gray-600">{m.mnozstvo || '-'}</td>
+                  <td className="px-2 py-2 text-gray-600">{m.hmotnost || '-'}</td>
+                  <td className="px-2 py-2 text-gray-500">{m.poznamka || '-'}</td>
+                  <td className="px-2 py-2">
+                    <select value={m.stav} onChange={e => handleZmenStav(m.id, e.target.value)}
+                      className={`text-xs font-medium px-2 py-1 rounded border-0 ${STAVY[m.stav]?.farba || ''}`}>
+                      {Object.entries(STAVY).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
+                    </select>
+                  </td>
+                  <td className="px-2 py-2">
+                    <button onClick={() => handleVymazat(m.id)} className="text-gray-300 hover:text-red-500">
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

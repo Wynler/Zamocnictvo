@@ -4,6 +4,7 @@ import { ArrowLeft, Pencil, Plus, Trash2, Upload, X, Scissors, LayoutList, Edit,
 import ImportModal from '../import/ImportModal';
 import RozdelitEtapuModal from '../casti/RozdelitEtapuModal';
 import PrehladCasti from '../casti/PrehladCasti';
+import MaterialEtapy from './MaterialEtapy';
 import { vypocitajVyrobnyPlan, ZINKOVANIE_DNI, FARBA_DNI, PIESKOVANIE_DNI_DEFAULT } from '../../lib/planovanie/vyrobnyPlan';
 import { iso } from '../../lib/planovanie/kalendar';
 
@@ -267,13 +268,6 @@ export default function DetailEtapy({
                     rows={2} className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                     placeholder="napr. Kotviť na závitovú tyč M8x100, celkom 286 ks. Klobučikové matky M8 + podložky vo farbe." />
                 </div>
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Materiál na objednanie (profily, plechy)</label>
-                  <textarea value={editovanaEtapa.materialNaObjednanie || ''}
-                    onChange={(e) => setEditovanaEtapa({...editovanaEtapa, materialNaObjednanie: e.target.value})}
-                    rows={3} className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-                    placeholder="napr. RHS 50x30x3,2: 24ks tyčí 6000mm, cca 520kg..." />
-                </div>
               </div>
 
               {/* MONTÁŽ */}
@@ -488,12 +482,6 @@ export default function DetailEtapy({
                   <span className="ml-2 font-medium">{aktualnaEtapa.spojovaciMaterial}</span>
                 </div>
               )}
-              {aktualnaEtapa.materialNaObjednanie && (
-                <div className="md:col-span-2">
-                  <span className="text-gray-600">Materiál na objednanie:</span>
-                  <p className="ml-2 font-medium whitespace-pre-wrap">{aktualnaEtapa.materialNaObjednanie}</p>
-                </div>
-              )}
               {aktualnaEtapa.popis && (
                 <div className="md:col-span-2">
                   <span className="text-gray-600">Popis:</span>
@@ -502,6 +490,9 @@ export default function DetailEtapy({
               )}
             </div>
           )}
+
+          {/* MATERIÁL NA OBJEDNANIE */}
+          {!editujemEtapu && <MaterialEtapy etapaId={aktualnaEtapa.id} />}
 
           {/* BRÁNY — stav pripravenosti (súhrn) */}
           {!editujemEtapu && (() => {
