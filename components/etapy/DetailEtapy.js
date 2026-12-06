@@ -785,7 +785,12 @@ export default function DetailEtapy({
                       ) : (
                         <>
                           <td className="px-4 py-3 text-gray-500 font-mono text-sm">{dielec.cislo_dielca || '-'}</td>
-                          <td className="px-4 py-3 font-medium text-gray-800">{dielec.nazov || '-'}</td>
+                          <td className="px-4 py-3 font-medium text-gray-800">
+                            {dielec.nazov || '-'}
+                            {dielec.poznamka && (
+                              <p className="text-xs font-normal text-orange-600 mt-0.5">{dielec.poznamka}</p>
+                            )}
+                          </td>
                           <td className="px-4 py-3 text-gray-600">{dielec.profil || '-'}</td>
                           <td className="px-4 py-3 text-gray-600">{dielec.material || '-'}</td>
                           <td className="px-4 py-3 text-gray-600">{dielec.mnozstvo}</td>
