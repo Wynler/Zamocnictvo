@@ -324,6 +324,11 @@ export default function DetailZakazky({
                             </span>
                           )}
                         </div>
+                        {etapa.spojovaciMaterial && (
+                          <p className="text-xs text-gray-500 mt-1.5">
+                            🔩 {etapa.spojovaciMaterial}
+                          </p>
+                        )}
                       </div>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                         stavyEtap[etapa.stav]?.farba || 'bg-gray-100 text-gray-700'
