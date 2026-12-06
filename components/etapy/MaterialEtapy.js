@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { nacitajMaterialEtapy, pridajMaterial, nastavStavMaterialu, vymazMaterial } from '../../lib/api/materialObjednavky';
+import { nacitajMaterialEtapy, pridajMaterial, nastavStavMaterialu, nastavTerminADodavatela, vymazMaterial, nacitajDodavatelovNaVyber } from '../../lib/api/materialObjednavky';
 
 const STAVY = {
   chyba: { label: 'Chýba', farba: 'bg-red-100 text-red-700' },
@@ -10,10 +10,16 @@ const STAVY = {
   dodany: { label: 'Dodaný', farba: 'bg-green-100 text-green-700' }
 };
 
-const PRAZDNY = { profil: '', mnozstvo: '', hmotnost: '', poznamka: '', stav: 'chyba' };
+const PRAZDNY = { profil: '', mnozstvo: '', hmotnost: '', poznamka: '', stav: 'chyba', terminDodania: '', dodavatelId: '' };
+
+function formatDatum(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('sk-SK');
+}
 
 export default function MaterialEtapy({ etapaId }) {
   const [material, setMaterial] = useState([]);
+  const [dodavatelia, setDodavatelia] = useState([]);
   const [loading, setLoading] = useState(true);
   const [novy, setNovy] = useState(PRAZDNY);
   const [showForm, setShowForm] = useState(false);
@@ -23,7 +29,9 @@ export default function MaterialEtapy({ etapaId }) {
   async function nacitaj() {
     setLoading(true);
     try {
-      setMaterial(await nacitajMaterialEtapy(etapaId));
+      const [m, d] = await Promise.all([nacitajMaterialEtapy(etapaId), nacitajDodavatelovNaVyber()]);
+      setMaterial(m);
+      setDodavatelia(d);
     } catch (err) {
       alert('Chyba: ' + err.message);
     } finally {
@@ -46,6 +54,17 @@ export default function MaterialEtapy({ etapaId }) {
   async function handleZmenStav(id, stav) {
     try {
       await nastavStavMaterialu(id, stav);
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  async function handleZmenTerminDodavatela(m, field, value) {
+    const terminDodania = field === 'termin' ? value : (m.termin_dodania || '');
+    const dodavatelId = field === 'dodavatel' ? value : (m.dodavatel_id || '');
+    try {
+      await nastavTerminADodavatela(m.id, terminDodania, dodavatelId);
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
@@ -76,7 +95,6 @@ export default function MaterialEtapy({ etapaId }) {
     );
   }
 
-  // Súhrn podľa stavu
   const sucty = material.reduce((acc, m) => {
     acc[m.stav] = (acc[m.stav] || 0) + 1;
     return acc;
@@ -91,7 +109,6 @@ export default function MaterialEtapy({ etapaId }) {
         </button>
       </div>
 
-      {/* SÚHRN STAVOV */}
       <div className="flex flex-wrap gap-2 mb-3">
         {Object.entries(STAVY).map(([k, { label, farba }]) => (
           <span key={k} className={`text-xs font-medium px-2.5 py-1 rounded ${farba}`}>
@@ -101,7 +118,7 @@ export default function MaterialEtapy({ etapaId }) {
       </div>
 
       {showForm && (
-        <div className="bg-gray-50 rounded-lg p-3 mb-3 grid md:grid-cols-5 gap-2">
+        <div className="bg-gray-50 rounded-lg p-3 mb-3 grid md:grid-cols-7 gap-2">
           <input type="text" placeholder="Profil" value={novy.profil}
             onChange={e => setNovy({ ...novy, profil: e.target.value })}
             className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
@@ -114,6 +131,14 @@ export default function MaterialEtapy({ etapaId }) {
           <input type="text" placeholder="Poznámka" value={novy.poznamka}
             onChange={e => setNovy({ ...novy, poznamka: e.target.value })}
             className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <input type="date" title="Termín dodania" value={novy.terminDodania}
+            onChange={e => setNovy({ ...novy, terminDodania: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <select value={novy.dodavatelId} onChange={e => setNovy({ ...novy, dodavatelId: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm">
+            <option value="">Dodávateľ...</option>
+            {dodavatelia.map(d => <option key={d.id} value={d.id}>{d.nazov}</option>)}
+          </select>
           <button onClick={handlePridat} className="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700">Uložiť</button>
         </div>
       )}
@@ -127,6 +152,8 @@ export default function MaterialEtapy({ etapaId }) {
                 <th className="px-2 py-1.5">Množstvo</th>
                 <th className="px-2 py-1.5">Hmotnosť kg</th>
                 <th className="px-2 py-1.5">Poznámka</th>
+                <th className="px-2 py-1.5">Dodávateľ</th>
+                <th className="px-2 py-1.5">Termín dodania</th>
                 <th className="px-2 py-1.5">Stav</th>
                 <th className="px-2 py-1.5"></th>
               </tr>
@@ -138,6 +165,18 @@ export default function MaterialEtapy({ etapaId }) {
                   <td className="px-2 py-2 text-gray-600">{m.mnozstvo || '-'}</td>
                   <td className="px-2 py-2 text-gray-600">{m.hmotnost || '-'}</td>
                   <td className="px-2 py-2 text-gray-500">{m.poznamka || '-'}</td>
+                  <td className="px-2 py-2">
+                    <select value={m.dodavatel_id || ''} onChange={e => handleZmenTerminDodavatela(m, 'dodavatel', e.target.value)}
+                      className="text-xs border border-gray-200 rounded px-1 py-1">
+                      <option value="">—</option>
+                      {dodavatelia.map(d => <option key={d.id} value={d.id}>{d.nazov}</option>)}
+                    </select>
+                  </td>
+                  <td className="px-2 py-2">
+                    <input type="date" value={m.termin_dodania || ''}
+                      onChange={e => handleZmenTerminDodavatela(m, 'termin', e.target.value)}
+                      className="text-xs border border-gray-200 rounded px-1 py-1" />
+                  </td>
                   <td className="px-2 py-2">
                     <select value={m.stav} onChange={e => handleZmenStav(m.id, e.target.value)}
                       className={`text-xs font-medium px-2 py-1 rounded border-0 ${STAVY[m.stav]?.farba || ''}`}>

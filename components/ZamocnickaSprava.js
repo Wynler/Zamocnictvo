@@ -18,6 +18,7 @@ import DetailCasti from './casti/DetailCasti';
 import Timeline from './timeline/Timeline';
 import Todolist from './todolist/Todolist';
 import Kontakty from './kontakty/Kontakty';
+import MaterialObjednavky from './material/MaterialObjednavky';
 
 export default function ZamocnickaSprava() {
   // STATE
@@ -274,6 +275,7 @@ export default function ZamocnickaSprava() {
         onTimeline={() => setZobrazenie('timeline')}
         onTodolist={() => setZobrazenie('todolist')}
         onKontakty={() => setZobrazenie('kontakty')}
+        onMaterial={() => setZobrazenie('material')}
         onDetailZakazky={(zakazka) => {
           setAktualnaZakazka(zakazka);
           setZobrazenie('detail');
@@ -306,6 +308,12 @@ export default function ZamocnickaSprava() {
   if (zobrazenie === 'kontakty') {
     return (
       <Kontakty onSpat={() => setZobrazenie('zoznam')} />
+    );
+  }
+
+  if (zobrazenie === 'material') {
+    return (
+      <MaterialObjednavky onSpat={() => setZobrazenie('zoznam')} />
     );
   }
 
