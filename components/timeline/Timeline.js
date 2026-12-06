@@ -83,6 +83,11 @@ function SekciaVyroba({ zakazky }) {
 function SekciaMontaze({ montaze, zakazky, onZmenaStavu, onVymazat, onPridat }) {
   const [novaMontaz, setNovaMontaz] = useState({ nazov: '', zakazkaId: '', tag: '', termin: '', zavisiNaInom: false, zavislostPopis: '' });
   const [ukladam, setUkladam] = useState(false);
+  const [rozkliknute, setRozkliknute] = useState({});
+
+  function prepniRozkliknute(id) {
+    setRozkliknute(prev => ({ ...prev, [id]: !prev[id] }));
+  }
 
   async function handlePridat() {
     if (!novaMontaz.nazov.trim() || !novaMontaz.zakazkaId) {
@@ -145,34 +150,47 @@ function SekciaMontaze({ montaze, zakazky, onZmenaStavu, onVymazat, onPridat }) 
         <p className="text-center text-gray-400 py-8">Žiadne montáže zatiaľ naplánované.</p>
       ) : (
         <div className="space-y-2">
-          {montaze.map(m => (
-            <div key={m.id} className={`bg-white rounded-lg shadow-sm border p-3 flex items-start gap-3 ${m.stav === 'hotovo' ? 'opacity-50' : ''}`}>
-              <button onClick={() => onZmenaStavu(m)}
-                className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${m.stav === 'hotovo' ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
-                {m.stav === 'hotovo' && <Check size={14} />}
-              </button>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-medium text-gray-800 ${m.stav === 'hotovo' ? 'line-through' : ''}`}>{m.nazov}</p>
-                <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                  {m.zakazkaNazov && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{m.zakazkaNazov}</span>}
-                  {m.tag && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{m.tag}</span>}
-                  <span className={`text-xs px-2 py-0.5 rounded ${stavFarba[m.stav] || stavFarba.planovane}`}>{m.stav}</span>
-                  {m.termin && <span className="text-xs text-gray-500">termín: {formatDatum(m.termin)}</span>}
-                  {m.zavisi_na_inom && (
-                    <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded">
-                      čaká na: {m.zavislost_popis || 'niekoho iného'}
-                    </span>
-                  )}
-                  {m.etapyNazvy?.length > 0 && (
-                    <span className="text-xs text-gray-400">z: {m.etapyNazvy.join(', ')}</span>
-                  )}
+          {montaze.map(m => {
+            const otvorene = !!rozkliknute[m.id];
+            return (
+              <div key={m.id} className={`bg-white rounded-lg shadow-sm border ${m.stav === 'hotovo' ? 'opacity-50' : ''}`}>
+                <div className="p-3 flex items-start gap-3 cursor-pointer" onClick={() => prepniRozkliknute(m.id)}>
+                  <button onClick={(e) => { e.stopPropagation(); onZmenaStavu(m); }}
+                    className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${m.stav === 'hotovo' ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
+                    {m.stav === 'hotovo' && <Check size={14} />}
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-sm font-medium text-gray-800 ${m.stav === 'hotovo' ? 'line-through' : ''}`}>{m.nazov}</p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      {m.zakazkaNazov && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{m.zakazkaNazov}</span>}
+                      {m.tag && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{m.tag}</span>}
+                      <span className={`text-xs px-2 py-0.5 rounded ${stavFarba[m.stav] || stavFarba.planovane}`}>{m.stav}</span>
+                      {m.termin && <span className="text-xs text-gray-500">termín: {formatDatum(m.termin)}</span>}
+                      {m.zavisi_na_inom && (
+                        <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded">
+                          čaká na: {m.zavislost_popis || 'niekoho iného'}
+                        </span>
+                      )}
+                      {m.etapyNazvy?.length > 0 && (
+                        <span className="text-xs text-gray-400">z: {m.etapyNazvy.join(', ')}</span>
+                      )}
+                      {m.poznamka && (
+                        <span className="text-xs text-blue-500">{otvorene ? '▲ skryť detail' : '▼ detail'}</span>
+                      )}
+                    </div>
+                  </div>
+                  <button onClick={(e) => { e.stopPropagation(); onVymazat(m.id); }} className="text-gray-300 hover:text-red-500 flex-shrink-0">
+                    <Trash2 size={16} />
+                  </button>
                 </div>
+                {otvorene && m.poznamka && (
+                  <div className="px-3 pb-3 -mt-1">
+                    <p className="text-xs text-gray-600 bg-gray-50 rounded-lg p-2 whitespace-pre-wrap">{m.poznamka}</p>
+                  </div>
+                )}
               </div>
-              <button onClick={() => onVymazat(m.id)} className="text-gray-300 hover:text-red-500 flex-shrink-0">
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
