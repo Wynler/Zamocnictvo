@@ -1,12 +1,13 @@
 // v2
-import { Plus, BarChart2 } from 'lucide-react';
+import { Plus, BarChart2, ListChecks } from 'lucide-react';
 
-export default function ZoznamZakaziek({ 
-  zakazky, 
+export default function ZoznamZakaziek({
+  zakazky,
   filterStav,
   setFilterStav,
   onNovaZakazka,
   onTimeline,
+  onTodolist,
   onDetailZakazky,
   onVymazatZakazku,
   showDeleteConfirm,
@@ -71,6 +72,13 @@ export default function ZoznamZakaziek({
             >
               <BarChart2 size={20} />
               Timeline výroby
+            </button>
+            <button
+              onClick={onTodolist}
+              className="flex items-center gap-2 bg-gray-700 text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+            >
+              <ListChecks size={20} />
+              Todolist
             </button>
             <button
               onClick={onNovaZakazka}

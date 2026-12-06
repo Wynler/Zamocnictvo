@@ -150,7 +150,7 @@ export default function Timeline({ onSpat }) {
   for (const r of riadky) {
     if (!videneEtapy.has(r.etapaId)) {
       videneEtapy.add(r.etapaId);
-      zoskupene.push({ typ: 'etapa', etapaId: r.etapaId, nazov: r.etapaNazov, zakazkaNazov: r.zakazkaNazov });
+      zoskupene.push({ typ: 'etapa', etapaId: r.etapaId, nazov: r.etapaNazov, zakazkaNazov: r.zakazkaNazov, etapaTag: r.etapaTag, chybajucaBrana: r.chybajucaBrana });
     }
     zoskupene.push({ typ: 'cast', ...r });
   }
@@ -244,12 +244,21 @@ export default function Timeline({ onSpat }) {
                   if (r.typ === 'etapa') {
                     return (
                       <div key={`e-${r.etapaId}`} className="flex items-center border-b border-gray-200" style={{ height: ETAPA_H, background: '#F3F4F6' }}>
-                        <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3">
+                        <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3 flex items-center gap-2">
                           <span className="text-sm font-bold text-gray-800 uppercase tracking-wide truncate">
                             {r.zakazkaNazov} — {r.nazov}
                           </span>
+                          {r.etapaTag && (
+                            <span className="text-xs font-normal normal-case bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded flex-shrink-0">{r.etapaTag}</span>
+                          )}
                         </div>
-                        <div className="flex-1" />
+                        <div className="flex-1 flex items-center">
+                          {r.chybajucaBrana && (
+                            <span className="text-xs font-medium normal-case bg-red-100 text-red-700 px-2 py-0.5 rounded">
+                              Čaká na: {r.chybajucaBrana.label}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     );
                   }

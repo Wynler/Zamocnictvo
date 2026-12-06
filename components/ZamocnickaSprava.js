@@ -16,6 +16,7 @@ import NovaEtapa from './etapy/NovaEtapa';
 import DetailEtapy from './etapy/DetailEtapy';
 import DetailCasti from './casti/DetailCasti';
 import Timeline from './timeline/Timeline';
+import Todolist from './todolist/Todolist';
 
 export default function ZamocnickaSprava() {
   // STATE
@@ -52,7 +53,11 @@ export default function ZamocnickaSprava() {
     deadline: '', datumMaterialu: '', zelanyStartVyroby: '', clovekohod: '', pocetLudi: '',
     zinkovanie: 'nic', zinkovanieDni: '', farba: 'nic', farbaDni: '', farbaTon: '',
     pieskovanie: false, pieskovanieDni: '', montazDni: '',
-    popis: '', stav: 'planovane'
+    popis: '', stav: 'planovane',
+    tag: '', vtd_schvalena: false, vtd_datum: '',
+    material_vyroby_objednany: false, material_vyroby_termin: '',
+    material_montaze_objednany: false, material_montaze_termin: '',
+    doprava_zabezpecena: false, montaz_pevny_od: '', montaz_pevny_do: ''
   });
 
   const [novyDielec, setNovyDielec] = useState({
@@ -164,7 +169,11 @@ export default function ZamocnickaSprava() {
         deadline: '', datumMaterialu: '', zelanyStartVyroby: '', clovekohod: '', pocetLudi: '',
         zinkovanie: 'nic', zinkovanieDni: '', farba: 'nic', farbaDni: '', farbaTon: '',
         pieskovanie: false, pieskovanieDni: '', montazDni: '',
-        popis: '', stav: 'planovane'
+        popis: '', stav: 'planovane',
+        tag: '', vtd_schvalena: false, vtd_datum: '',
+        material_vyroby_objednany: false, material_vyroby_termin: '',
+        material_montaze_objednany: false, material_montaze_termin: '',
+        doprava_zabezpecena: false, montaz_pevny_od: '', montaz_pevny_do: ''
       });
     } catch (error) {
       alert('Chyba pri pridávaní projektu: ' + error.message);
@@ -262,6 +271,7 @@ export default function ZamocnickaSprava() {
         setFilterStav={setFilterStav}
         onNovaZakazka={() => setZobrazenie('nova')}
         onTimeline={() => setZobrazenie('timeline')}
+        onTodolist={() => setZobrazenie('todolist')}
         onDetailZakazky={(zakazka) => {
           setAktualnaZakazka(zakazka);
           setZobrazenie('detail');
@@ -282,6 +292,12 @@ export default function ZamocnickaSprava() {
   if (zobrazenie === 'timeline') {
     return (
       <Timeline onSpat={() => setZobrazenie('zoznam')} />
+    );
+  }
+
+  if (zobrazenie === 'todolist') {
+    return (
+      <Todolist onSpat={() => setZobrazenie('zoznam')} />
     );
   }
 

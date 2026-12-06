@@ -272,6 +272,68 @@ export default function DetailEtapy({
                       onChange={(e) => setEditovanaEtapa({...editovanaEtapa, montazDni: e.target.value})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
                   </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Pevný termín montáže (záväzný, od–do)</label>
+                    <div className="flex gap-2">
+                      <input type="date" value={editovanaEtapa.montaz_pevny_od || ''}
+                        onChange={(e) => setEditovanaEtapa({...editovanaEtapa, montaz_pevny_od: e.target.value})}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+                      <input type="date" value={editovanaEtapa.montaz_pevny_do || ''}
+                        onChange={(e) => setEditovanaEtapa({...editovanaEtapa, montaz_pevny_do: e.target.value})}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* BRÁNY / STAV PRIPRAVENOSTI */}
+              <div className="border-b pb-4">
+                <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Brány / stav pripravenosti</h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Štítok (budova / typ práce)</label>
+                    <input type="text" placeholder="napr. Budova A - balkóny"
+                      value={editovanaEtapa.tag || ''}
+                      onChange={(e) => setEditovanaEtapa({...editovanaEtapa, tag: e.target.value})}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                      <input type="checkbox" checked={!!editovanaEtapa.vtd_schvalena}
+                        onChange={(e) => setEditovanaEtapa({...editovanaEtapa, vtd_schvalena: e.target.checked})} />
+                      VTD odsúhlasená
+                    </label>
+                    <input type="date" value={editovanaEtapa.vtd_datum || ''}
+                      onChange={(e) => setEditovanaEtapa({...editovanaEtapa, vtd_datum: e.target.value})}
+                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                      <input type="checkbox" checked={!!editovanaEtapa.doprava_zabezpecena}
+                        onChange={(e) => setEditovanaEtapa({...editovanaEtapa, doprava_zabezpecena: e.target.checked})} />
+                      Doprava zabezpečená
+                    </label>
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                      <input type="checkbox" checked={!!editovanaEtapa.material_vyroby_objednany}
+                        onChange={(e) => setEditovanaEtapa({...editovanaEtapa, material_vyroby_objednany: e.target.checked})} />
+                      Materiál na výrobu objednaný
+                    </label>
+                    <input type="date" value={editovanaEtapa.material_vyroby_termin || ''}
+                      onChange={(e) => setEditovanaEtapa({...editovanaEtapa, material_vyroby_termin: e.target.value})}
+                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" placeholder="termín dodania" />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                      <input type="checkbox" checked={!!editovanaEtapa.material_montaze_objednany}
+                        onChange={(e) => setEditovanaEtapa({...editovanaEtapa, material_montaze_objednany: e.target.checked})} />
+                      Montážny materiál objednaný
+                    </label>
+                    <input type="date" value={editovanaEtapa.material_montaze_termin || ''}
+                      onChange={(e) => setEditovanaEtapa({...editovanaEtapa, material_montaze_termin: e.target.value})}
+                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm" placeholder="termín dodania" />
+                  </div>
                 </div>
               </div>
 
@@ -414,6 +476,35 @@ export default function DetailEtapy({
               )}
             </div>
           )}
+
+          {/* BRÁNY — stav pripravenosti (súhrn) */}
+          {!editujemEtapu && (() => {
+            const brany = [
+              { label: 'VTD odsúhlasená', ok: !!aktualnaEtapa.vtd_schvalena },
+              { label: 'Materiál na výrobu objednaný', ok: !!aktualnaEtapa.material_vyroby_objednany, termin: aktualnaEtapa.material_vyroby_termin },
+              { label: 'Montážny materiál objednaný', ok: !!aktualnaEtapa.material_montaze_objednany, termin: aktualnaEtapa.material_montaze_termin },
+              { label: 'Doprava zabezpečená', ok: !!aktualnaEtapa.doprava_zabezpecena },
+            ];
+            const chybajuca = brany.find(b => !b.ok);
+            return (
+              <div className="mt-4 pt-4 border-t">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold text-gray-500 uppercase">Brány / stav pripravenosti</h3>
+                  {aktualnaEtapa.tag && (
+                    <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">{aktualnaEtapa.tag}</span>
+                  )}
+                </div>
+                <div className={`rounded-lg p-3 border text-sm font-medium ${chybajuca ? 'bg-red-50 border-red-200 text-red-700' : 'bg-green-50 border-green-200 text-green-700'}`}>
+                  {chybajuca ? `Čaká na: ${chybajuca.label}${chybajuca.termin ? ` (termín ${formatDatum(chybajuca.termin)})` : ''}` : 'Všetky brány OK ✓'}
+                </div>
+                {(aktualnaEtapa.montaz_pevny_od || aktualnaEtapa.montaz_pevny_do) && (
+                  <p className="text-xs text-gray-500 mt-2">
+                    Pevný termín montáže: {formatDatum(aktualnaEtapa.montaz_pevny_od)} – {formatDatum(aktualnaEtapa.montaz_pevny_do)}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           {/* VÝROBNÝ PLÁN (súhrn) */}
           {!editujemEtapu && (() => {
