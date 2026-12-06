@@ -2,6 +2,14 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, RefreshCw, Check } from 'lucide-react';
 import { nacitajVsetkyPlatne, prepniSpravene } from '../../lib/api/platne';
+import { nacitajNajnovsieStavy } from '../../lib/api/skladPlechu';
+
+const HUSTOTA_OCELE = 7850; // kg/m3
+const STANDARD_TABULA_M2 = 1.5 * 3.0; // 1500x3000mm
+
+function hmotnostTabule(hrubkaMm) {
+  return STANDARD_TABULA_M2 * (hrubkaMm / 1000) * HUSTOTA_OCELE;
+}
 
 function formatDatum(d) {
   if (!d) return '—';
@@ -10,6 +18,7 @@ function formatDatum(d) {
 
 export default function PlatneObjednavky({ onSpat }) {
   const [platne, setPlatne] = useState([]);
+  const [stavySkladu, setStavySkladu] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('otvorene'); // 'otvorene' | 'vsetky'
 
@@ -18,7 +27,9 @@ export default function PlatneObjednavky({ onSpat }) {
   async function nacitaj() {
     setLoading(true);
     try {
-      setPlatne(await nacitajVsetkyPlatne());
+      const [p, s] = await Promise.all([nacitajVsetkyPlatne(), nacitajNajnovsieStavy()]);
+      setPlatne(p);
+      setStavySkladu(s);
     } catch (err) {
       alert('Chyba: ' + err.message);
     } finally {
@@ -37,18 +48,50 @@ export default function PlatneObjednavky({ onSpat }) {
 
   const zobrazene = filter === 'otvorene' ? platne.filter(p => !p.spravene) : platne;
 
-  // Základná predikcia — súčet kg podľa hrúbky, čo ešte čaká na rez
+  // Predikcia podľa hrúbky: čo ešte treba vyrezať vs. odhadovaný stav skladu
+  // (posledný nahlásený stav mínus to, čo sa odvtedy reálne vyrezalo)
   const predikcia = useMemo(() => {
-    const mapa = {};
+    const potrebne = {};
     for (const p of platne) {
-      if (p.spravene) continue;
-      const key = p.hrubka || 'neznáma';
-      if (!mapa[key]) mapa[key] = { hrubka: key, pocetPoloziek: 0, hmotnost: 0 };
-      mapa[key].pocetPoloziek += 1;
-      mapa[key].hmotnost += parseFloat(p.hmotnost) || 0;
+      if (!p.hrubka) continue;
+      const key = p.hrubka;
+      if (!potrebne[key]) potrebne[key] = { pocetPoloziek: 0, hmotnost: 0 };
+      if (!p.spravene) {
+        potrebne[key].pocetPoloziek += 1;
+        potrebne[key].hmotnost += parseFloat(p.hmotnost) || 0;
+      }
     }
-    return Object.values(mapa).sort((a, b) => (parseFloat(b.hrubka) || 0) - (parseFloat(a.hrubka) || 0));
-  }, [platne]);
+
+    const vsetkyHrubky = new Set([...Object.keys(potrebne), ...stavySkladu.map(s => String(s.hrubka))]);
+
+    return Array.from(vsetkyHrubky).map(hrubkaKey => {
+      const hrubka = parseFloat(hrubkaKey);
+      const potreba = potrebne[hrubkaKey] || { pocetPoloziek: 0, hmotnost: 0 };
+      const stav = stavySkladu.find(s => String(s.hrubka) === hrubkaKey);
+      const hmotnostTab = hmotnostTabule(hrubka);
+
+      let odhadovanyStavKs = null;
+      if (stav) {
+        const spotrebovaneKg = platne
+          .filter(p => String(p.hrubka) === hrubkaKey && p.spravene && p.spravene_datum && p.spravene_datum > stav.datum)
+          .reduce((s, p) => s + (parseFloat(p.hmotnost) || 0), 0);
+        odhadovanyStavKs = stav.pocet_ks - (spotrebovaneKg / hmotnostTab);
+      }
+
+      const potrebneKs = potreba.hmotnost / hmotnostTab;
+      const rozdielKs = odhadovanyStavKs !== null ? odhadovanyStavKs - potrebneKs : null;
+
+      return {
+        hrubka,
+        pocetPoloziek: potreba.pocetPoloziek,
+        hmotnost: potreba.hmotnost,
+        potrebneKs,
+        stavDatum: stav?.datum || null,
+        odhadovanyStavKs,
+        rozdielKs
+      };
+    }).sort((a, b) => b.hrubka - a.hrubka);
+  }, [platne, stavySkladu]);
 
   const zoskupene = useMemo(() => {
     const mapa = {};
@@ -83,12 +126,32 @@ export default function PlatneObjednavky({ onSpat }) {
           <>
             {predikcia.length > 0 && (
               <div className="bg-white rounded-lg shadow p-4 mb-6">
-                <p className="text-sm font-semibold text-gray-600 mb-3">Predikcia — čo ešte čaká na rez (podľa hrúbky)</p>
-                <div className="flex flex-wrap gap-2">
+                <p className="text-sm font-semibold text-gray-600 mb-1">Predikcia podľa hrúbky</p>
+                <p className="text-xs text-gray-400 mb-3">
+                  Tabuľa = 1500×3000mm, oceľ 7850 kg/m³ (orientačný prepočet). Odhad = posledný nahlásený stav mínus to, čo sa odvtedy reálne vyrezalo.
+                </p>
+                <div className="space-y-2">
                   {predikcia.map(p => (
-                    <span key={p.hrubka} className="text-xs font-medium bg-orange-50 text-orange-700 px-3 py-1.5 rounded">
-                      {p.hrubka}mm: {p.pocetPoloziek}x, {Math.round(p.hmotnost * 100) / 100}kg
-                    </span>
+                    <div key={p.hrubka} className="flex flex-wrap items-center gap-2 border-b border-gray-50 pb-2 last:border-0">
+                      <span className="text-sm font-semibold text-gray-700 w-16">{p.hrubka}mm</span>
+                      <span className="text-xs bg-orange-50 text-orange-700 px-2 py-1 rounded">
+                        Treba vyrezať: {p.pocetPoloziek}x, {Math.round(p.hmotnost * 100) / 100}kg (~{Math.round(p.potrebneKs * 10) / 10} tabule)
+                      </span>
+                      {p.odhadovanyStavKs !== null ? (
+                        <>
+                          <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                            Odhad skladom: ~{Math.round(p.odhadovanyStavKs * 10) / 10} tabule (podľa stavu z {formatDatum(p.stavDatum)})
+                          </span>
+                          <span className={`text-xs font-medium px-2 py-1 rounded ${p.rozdielKs >= 0 ? 'bg-green-50 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                            {p.rozdielKs >= 0
+                              ? `Dostatok (rezerva ~${Math.round(p.rozdielKs * 10) / 10} tabule)`
+                              : `Chýba ~${Math.round(Math.abs(p.rozdielKs) * 10) / 10} tabule`}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs bg-yellow-50 text-yellow-700 px-2 py-1 rounded">Žiadny nahlásený stav skladu</span>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
