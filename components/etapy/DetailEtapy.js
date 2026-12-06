@@ -5,6 +5,7 @@ import ImportModal from '../import/ImportModal';
 import RozdelitEtapuModal from '../casti/RozdelitEtapuModal';
 import PrehladCasti from '../casti/PrehladCasti';
 import MaterialEtapy from './MaterialEtapy';
+import PlatneEtapy from './PlatneEtapy';
 import { vypocitajVyrobnyPlan, ZINKOVANIE_DNI, FARBA_DNI, PIESKOVANIE_DNI_DEFAULT } from '../../lib/planovanie/vyrobnyPlan';
 import { iso } from '../../lib/planovanie/kalendar';
 
@@ -493,6 +494,9 @@ export default function DetailEtapy({
 
           {/* MATERIÁL NA OBJEDNANIE */}
           {!editujemEtapu && <MaterialEtapy etapaId={aktualnaEtapa.id} />}
+
+          {/* PLATNE */}
+          {!editujemEtapu && <PlatneEtapy etapaId={aktualnaEtapa.id} />}
 
           {/* BRÁNY — stav pripravenosti (súhrn) */}
           {!editujemEtapu && (() => {
