@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
-import { nacitajMaterialEtapy, pridajMaterial, nastavStavMaterialu, nastavTerminADodavatela, vymazMaterial, nacitajDodavatelovNaVyber } from '../../lib/api/materialObjednavky';
+import { Plus, Trash2, Copy } from 'lucide-react';
+import { nacitajMaterialEtapy, pridajMaterial, nastavStavMaterialu, nastavTerminADodavatela, vymazMaterial, nacitajDodavatelovNaVyber, vytvorTextDopytu } from '../../lib/api/materialObjednavky';
 
 const STAVY = {
   chyba: { label: 'Chýba', farba: 'bg-red-100 text-red-700' },
@@ -10,7 +10,7 @@ const STAVY = {
   dodany: { label: 'Dodaný', farba: 'bg-green-100 text-green-700' }
 };
 
-const PRAZDNY = { profil: '', mnozstvo: '', hmotnost: '', poznamka: '', stav: 'chyba', terminDodania: '', dodavatelId: '' };
+const PRAZDNY = { profil: '', akost: '', mnozstvo: '', hmotnost: '', poznamka: '', stav: 'chyba', terminDodania: '', dodavatelId: '' };
 
 function formatDatum(d) {
   if (!d) return '—';
@@ -81,6 +81,17 @@ export default function MaterialEtapy({ etapaId }) {
     }
   }
 
+  async function handleKopirovatDopyt() {
+    const otvorene = material.filter(m => m.stav !== 'dodany');
+    if (otvorene.length === 0) { alert('Žiadne otvorené položky na dopyt.'); return; }
+    try {
+      await navigator.clipboard.writeText(vytvorTextDopytu(otvorene));
+      alert('Skopírované do schránky.');
+    } catch (err) {
+      alert('Chyba pri kopírovaní: ' + err.message);
+    }
+  }
+
   if (loading) return null;
   if (material.length === 0 && !showForm) {
     return (
@@ -104,9 +115,14 @@ export default function MaterialEtapy({ etapaId }) {
     <div className="mt-4 pt-4 border-t">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-sm font-semibold text-gray-500 uppercase">Materiál na objednanie</h3>
-        <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
-          <Plus size={14} /> Pridať položku
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={handleKopirovatDopyt} className="flex items-center gap-1 text-xs text-gray-600 hover:text-gray-800">
+            <Copy size={14} /> Kopírovať dopyt
+          </button>
+          <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
+            <Plus size={14} /> Pridať položku
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-3">
@@ -118,9 +134,12 @@ export default function MaterialEtapy({ etapaId }) {
       </div>
 
       {showForm && (
-        <div className="bg-gray-50 rounded-lg p-3 mb-3 grid md:grid-cols-7 gap-2">
+        <div className="bg-gray-50 rounded-lg p-3 mb-3 grid md:grid-cols-8 gap-2">
           <input type="text" placeholder="Profil" value={novy.profil}
             onChange={e => setNovy({ ...novy, profil: e.target.value })}
+            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+          <input type="text" placeholder="Akosť (napr. S355)" value={novy.akost}
+            onChange={e => setNovy({ ...novy, akost: e.target.value })}
             className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
           <input type="text" placeholder="Množstvo" value={novy.mnozstvo}
             onChange={e => setNovy({ ...novy, mnozstvo: e.target.value })}
@@ -149,6 +168,7 @@ export default function MaterialEtapy({ etapaId }) {
             <thead>
               <tr className="text-left text-xs text-gray-500 uppercase">
                 <th className="px-2 py-1.5">Profil</th>
+                <th className="px-2 py-1.5">Akosť</th>
                 <th className="px-2 py-1.5">Množstvo</th>
                 <th className="px-2 py-1.5">Hmotnosť kg</th>
                 <th className="px-2 py-1.5">Poznámka</th>
@@ -162,6 +182,7 @@ export default function MaterialEtapy({ etapaId }) {
               {material.map(m => (
                 <tr key={m.id}>
                   <td className="px-2 py-2 font-medium text-gray-800">{m.profil}</td>
+                  <td className="px-2 py-2 text-gray-600">{m.akost || '-'}</td>
                   <td className="px-2 py-2 text-gray-600">{m.mnozstvo || '-'}</td>
                   <td className="px-2 py-2 text-gray-600">{m.hmotnost || '-'}</td>
                   <td className="px-2 py-2 text-gray-500">{m.poznamka || '-'}</td>

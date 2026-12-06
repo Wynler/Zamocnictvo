@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, RefreshCw } from 'lucide-react';
-import { nacitajVsetokMaterial } from '../../lib/api/materialObjednavky';
+import { ArrowLeft, RefreshCw, Copy } from 'lucide-react';
+import { nacitajVsetokMaterial, vytvorTextDopytu } from '../../lib/api/materialObjednavky';
 
 const STAVY = {
   chyba: { label: 'Chýba', farba: 'bg-red-100 text-red-700' },
@@ -34,6 +34,17 @@ export default function MaterialObjednavky({ onSpat }) {
   }
 
   const zobrazene = filterStav === 'otvorene' ? material.filter(m => m.stav !== 'dodany') : material;
+
+  async function handleKopirovatDopyt() {
+    const otvorene = material.filter(m => m.stav !== 'dodany');
+    if (otvorene.length === 0) { alert('Žiadne otvorené položky na dopyt.'); return; }
+    try {
+      await navigator.clipboard.writeText(vytvorTextDopytu(otvorene));
+      alert('Skopírované do schránky.');
+    } catch (err) {
+      alert('Chyba pri kopírovaní: ' + err.message);
+    }
+  }
 
   // Súhrn podľa profilu (len otvorené, nedodané položky — to je to, čo treba dopytovať/objednať)
   const sucetPodlaProfilu = useMemo(() => {
@@ -71,9 +82,14 @@ export default function MaterialObjednavky({ onSpat }) {
             </button>
             <h1 className="text-2xl font-bold text-gray-800">Materiál (profily/plechy)</h1>
           </div>
-          <button onClick={nacitaj} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">
-            <RefreshCw size={14} /> Obnoviť
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={handleKopirovatDopyt} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">
+              <Copy size={14} /> Kopírovať dopyt (otvorené)
+            </button>
+            <button onClick={nacitaj} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">
+              <RefreshCw size={14} /> Obnoviť
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -138,6 +154,7 @@ export default function MaterialObjednavky({ onSpat }) {
                               <thead>
                                 <tr className="text-left text-xs text-gray-500 uppercase">
                                   <th className="px-2 py-1">Profil</th>
+                                  <th className="px-2 py-1">Akosť</th>
                                   <th className="px-2 py-1">Množstvo</th>
                                   <th className="px-2 py-1">Hmotnosť kg</th>
                                   <th className="px-2 py-1">Dodávateľ</th>
@@ -149,6 +166,7 @@ export default function MaterialObjednavky({ onSpat }) {
                                 {polozky.map(m => (
                                   <tr key={m.id}>
                                     <td className="px-2 py-1.5 font-medium text-gray-800">{m.profil}</td>
+                                    <td className="px-2 py-1.5 text-gray-600">{m.akost || '-'}</td>
                                     <td className="px-2 py-1.5 text-gray-600">{m.mnozstvo || '-'}</td>
                                     <td className="px-2 py-1.5 text-gray-600">{m.hmotnost || '-'}</td>
                                     <td className="px-2 py-1.5 text-gray-600">{m.dodavatelNazov || '-'}</td>
