@@ -119,6 +119,7 @@ export default function PlatneEtapy({ etapaId }) {
                 <th className="px-2 py-1.5">Ks</th>
                 <th className="px-2 py-1.5">Hmotnosť kg</th>
                 <th className="px-2 py-1.5">Zadané</th>
+                <th className="px-2 py-1.5">Spravené</th>
                 <th className="px-2 py-1.5"></th>
               </tr>
             </thead>
@@ -137,6 +138,7 @@ export default function PlatneEtapy({ etapaId }) {
                   <td className="px-2 py-2 text-gray-300">{p.pocet_ks || '-'}</td>
                   <td className="px-2 py-2 text-gray-300">{p.hmotnost || '-'}</td>
                   <td className="px-2 py-2 text-gray-400">{formatDatum(p.zadane_datum)}</td>
+                  <td className="px-2 py-2 text-gray-400">{p.spravene ? formatDatum(p.spravene_datum) : '—'}</td>
                   <td className="px-2 py-2">
                     <button onClick={() => handleVymazat(p.id)} className="text-gray-600 hover:text-red-500">
                       <Trash2 size={14} />
