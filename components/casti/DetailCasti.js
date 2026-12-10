@@ -5,11 +5,11 @@ import { nacitajCastiEtapy, aktualizujStavDielcaCasti, vymazCast } from '../../l
 import ZoznamMaterialu from './ZoznamMaterialu';
 
 const FAZY = [
-  { pole: 'poskladane',        label: 'Poskladané',     farba: 'text-blue-600'   },
-  { pole: 'zvarene',           label: 'Zvarené',        farba: 'text-orange-600' },
-  { pole: 'povrchova_uprava',  label: 'Povrch. úprava', farba: 'text-purple-600' },
-  { pole: 'vyvezene',          label: 'Vyvezené',       farba: 'text-yellow-600' },
-  { pole: 'namontovane',       label: 'Namontované',    farba: 'text-green-600'  },
+  { pole: 'poskladane',        label: 'Poskladané',     farba: 'text-blue-400'   },
+  { pole: 'zvarene',           label: 'Zvarené',        farba: 'text-orange-400' },
+  { pole: 'povrchova_uprava',  label: 'Povrch. úprava', farba: 'text-purple-400' },
+  { pole: 'vyvezene',          label: 'Vyvezené',       farba: 'text-yellow-400' },
+  { pole: 'namontovane',       label: 'Namontované',    farba: 'text-green-400'  },
 ];
 
 function dalsiFilter(aktualny) {
@@ -117,13 +117,13 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
     return Math.round((cast.dielce.filter(dc => dc[pole]).length / cast.dielce.length) * 100);
   }
 
-  if (loading) return <p className="text-gray-400 py-8 text-center">Načítavam...</p>;
+  if (loading) return <p className="text-gray-500 py-8 text-center">Načítavam...</p>;
 
   if (casti.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow p-8 text-center">
-        <p className="text-gray-500">Projekt nemá žiadne časti.</p>
-        <p className="text-sm text-gray-400 mt-1">Použi tlačidlo "Rozdeliť projekt" na vytvorenie časti.</p>
+      <div className="bg-gray-800 rounded-lg shadow p-8 text-center">
+        <p className="text-gray-400">Projekt nemá žiadne časti.</p>
+        <p className="text-sm text-gray-500 mt-1">Použi tlačidlo "Rozdeliť projekt" na vytvorenie časti.</p>
       </div>
     );
   }
@@ -157,12 +157,12 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-all ${
                 c.id === aktivnaCast
                   ? 'bg-purple-600 text-white border-purple-600'
-                  : 'bg-white text-gray-700 border-gray-200 hover:border-purple-300'
+                  : 'bg-gray-800 text-gray-200 border-gray-700 hover:border-purple-700'
               }`}
             >
               <span className="font-medium text-sm">{c.nazov}</span>
               <span className={`text-xs px-2 py-0.5 rounded-full ${
-                c.id === aktivnaCast ? 'bg-purple-500 text-white' : 'bg-gray-100 text-gray-500'
+                c.id === aktivnaCast ? 'bg-purple-500 text-white' : 'bg-gray-700 text-gray-400'
               }`}>
                 {p}%
               </span>
@@ -172,21 +172,21 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
       </div>
 
       {cast && (
-        <div className="bg-white rounded-lg shadow">
+        <div className="bg-gray-800 rounded-lg shadow">
 
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b">
             <div>
-              <h3 className="font-semibold text-gray-800">{cast.nazov}</h3>
-              <p className="text-sm text-gray-500">
+              <h3 className="font-semibold text-gray-100">{cast.nazov}</h3>
+              <p className="text-sm text-gray-400">
                 {cast.dielce.length} dielcov
                 {cast.posledna_aktualizacia && (
-                  <span className="ml-2 text-gray-400">
+                  <span className="ml-2 text-gray-500">
                     · uložené {new Date(cast.posledna_aktualizacia).toLocaleString('sk-SK', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}
                   </span>
                 )}
                 {maAktivnyFilter && aktualnyTab === 'dielce' && (
-                  <button onClick={resetFiltre} className="ml-2 text-xs text-blue-500 hover:underline">
+                  <button onClick={resetFiltre} className="ml-2 text-xs text-blue-400 hover:underline">
                     zrušiť filter
                   </button>
                 )}
@@ -194,12 +194,12 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
             </div>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-32 h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
                   <div className="h-full bg-green-500 rounded-full transition-all" style={{ width: `${progresCasti(cast)}%` }} />
                 </div>
-                <span className="text-sm font-medium text-gray-600">{progresCasti(cast)}%</span>
+                <span className="text-sm font-medium text-gray-300">{progresCasti(cast)}%</span>
               </div>
-              <button onClick={() => handleVymazCast(cast.id)} className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg">
+              <button onClick={() => handleVymazCast(cast.id)} className="p-2 text-red-400 hover:text-red-400 hover:bg-red-950 rounded-lg">
                 <Trash2 size={16} />
               </button>
             </div>
@@ -216,8 +216,8 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
                 onClick={() => setAktualnyTab(t.key)}
                 className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors ${
                   aktualnyTab === t.key
-                    ? 'border-purple-600 text-purple-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'border-purple-600 text-purple-400'
+                    : 'border-transparent text-gray-400 hover:text-gray-200'
                 }`}
               >
                 {t.label}
@@ -229,25 +229,25 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
           {aktualnyTab === 'dielce' && (
             <>
               {/* Filter + Uložiť */}
-              <div className="flex items-center gap-2 px-4 py-3 border-b bg-gray-50">
-                <span className="text-xs text-gray-500 font-medium">Filter:</span>
-                <span className="text-xs text-gray-400">klikni na názov fázy v hlavičke</span>
+              <div className="flex items-center gap-2 px-4 py-3 border-b bg-gray-900">
+                <span className="text-xs text-gray-400 font-medium">Filter:</span>
+                <span className="text-xs text-gray-500">klikni na názov fázy v hlavičke</span>
                 {maAktivnyFilter && (
                   <>
-                    <span className="text-xs text-gray-300 mx-1">·</span>
-                    <span className="text-xs text-gray-500">{filtrovane.length} z {cast.dielce.length}</span>
-                    <button onClick={resetFiltre} className="ml-1 text-xs text-blue-500 hover:underline">zrušiť</button>
+                    <span className="text-xs text-gray-600 mx-1">·</span>
+                    <span className="text-xs text-gray-400">{filtrovane.length} z {cast.dielce.length}</span>
+                    <button onClick={resetFiltre} className="ml-1 text-xs text-blue-400 hover:underline">zrušiť</button>
                   </>
                 )}
                 <div className="ml-auto flex items-center gap-2">
-                  {zmenene && <span className="text-xs text-orange-500 font-medium">● neuložené zmeny</span>}
+                  {zmenene && <span className="text-xs text-orange-400 font-medium">● neuložené zmeny</span>}
                   <button
                     onClick={handleUlozitStav}
                     disabled={ukladamStav}
                     className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
                       zmenene
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-gray-200 text-gray-400 cursor-default'
+                        : 'bg-gray-700 text-gray-500 cursor-default'
                     } disabled:opacity-50`}
                   >
                     {ukladamStav ? 'Ukladám...' : 'Uložiť stav'}
@@ -258,10 +258,10 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-gray-50">
-                      <th className="text-left px-4 py-2 text-gray-500 font-medium text-xs">Č. dielca</th>
-                      <th className="text-left px-4 py-2 text-gray-500 font-medium text-xs">Názov</th>
-                      <th className="text-right px-4 py-2 text-gray-500 font-medium text-xs">Počet</th>
+                    <tr className="border-b bg-gray-900">
+                      <th className="text-left px-4 py-2 text-gray-400 font-medium text-xs">Č. dielca</th>
+                      <th className="text-left px-4 py-2 text-gray-400 font-medium text-xs">Názov</th>
+                      <th className="text-right px-4 py-2 text-gray-400 font-medium text-xs">Počet</th>
                       {FAZY.map(f => {
                         const stavFiltra = filtre[f.pole] ?? null;
                         const p = progresFazy(cast, f.pole);
@@ -271,10 +271,10 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
                               onClick={() => handleFilterFazy(f.pole)}
                               className={`text-xs font-medium mb-1.5 px-2 py-0.5 rounded-full transition-all ${
                                 stavFiltra === null
-                                  ? `${f.farba} hover:bg-gray-100`
+                                  ? `${f.farba} hover:bg-gray-700`
                                   : stavFiltra === 'nehotove'
-                                  ? 'bg-red-100 text-red-600'
-                                  : 'bg-green-100 text-green-600'
+                                  ? 'bg-red-900 text-red-400'
+                                  : 'bg-green-900 text-green-400'
                               }`}
                               title="Klikni pre filtrovanie"
                             >
@@ -282,20 +282,20 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
                               {stavFiltra && <span className="ml-1 font-bold">{labelFiltra(stavFiltra)}</span>}
                             </button>
                             <div className="flex items-center justify-center gap-1">
-                              <div className="w-10 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                              <div className="w-10 h-1.5 bg-gray-700 rounded-full overflow-hidden">
                                 <div className="h-full bg-green-400 rounded-full transition-all" style={{ width: `${p}%` }} />
                               </div>
-                              <span className="text-xs text-gray-500">{p}%</span>
+                              <span className="text-xs text-gray-400">{p}%</span>
                             </div>
                           </th>
                         );
                       })}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-800">
                     {filtrovane.length === 0 ? (
                       <tr>
-                        <td colSpan={3 + FAZY.length} className="text-center py-8 text-gray-400 text-sm">
+                        <td colSpan={3 + FAZY.length} className="text-center py-8 text-gray-500 text-sm">
                           Žiadne dielce pre tento filter
                         </td>
                       </tr>
@@ -303,13 +303,13 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
                       const d = dc.dielce;
                       const vsetkyHotove = FAZY.every(f => dc[f.pole]);
                       return (
-                        <tr key={dc.id} className={`hover:bg-gray-50 transition-colors ${vsetkyHotove ? 'bg-green-50' : ''}`}>
-                          <td className="px-4 py-3 font-mono text-xs text-gray-500">{d?.cislo_dielca || '—'}</td>
-                          <td className="px-4 py-3 text-gray-800">
+                        <tr key={dc.id} className={`hover:bg-gray-900 transition-colors ${vsetkyHotove ? 'bg-green-950' : ''}`}>
+                          <td className="px-4 py-3 font-mono text-xs text-gray-400">{d?.cislo_dielca || '—'}</td>
+                          <td className="px-4 py-3 text-gray-100">
                             {d?.nazov || '—'}
-                            {d?.profil && <span className="ml-2 text-xs text-gray-400">{d.profil}</span>}
+                            {d?.profil && <span className="ml-2 text-xs text-gray-500">{d.profil}</span>}
                           </td>
-                          <td className="px-4 py-3 text-right font-medium text-gray-700">{dc.mnozstvo}</td>
+                          <td className="px-4 py-3 text-right font-medium text-gray-200">{dc.mnozstvo}</td>
                           {FAZY.map(f => {
                             const jeZaskrtnuty = !!dc[f.pole];
                             return (
@@ -317,8 +317,8 @@ export default function DetailCasti({ etapa, onSpat, nacitajData }) {
                                 <button
                                   onClick={() => handleCheckbox(dc.id, f.pole, jeZaskrtnuty)}
                                   className={`w-6 h-6 rounded border-2 flex items-center justify-center mx-auto transition-all ${
-                                    jeZaskrtnuty ? 'bg-green-500 border-green-500'
-                                    : 'border-gray-300 hover:border-green-400'
+                                    jeZaskrtnuty ? 'bg-green-500 border-green-600'
+                                    : 'border-gray-600 hover:border-green-700'
                                   }`}
                                 >
                                   {jeZaskrtnuty && (

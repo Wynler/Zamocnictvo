@@ -69,18 +69,18 @@ export default function ZamocnickaSprava() {
 
   // CONSTANTS
   const stavyZakaziek = {
-    'priprava': { label: 'Príprava', farba: 'bg-yellow-100 text-yellow-700' },
-    'aktivna': { label: 'Aktívna', farba: 'bg-blue-100 text-blue-700' },
-    'ukoncena': { label: 'Ukončená', farba: 'bg-green-100 text-green-700' },
-    'vymazane': { label: 'Vymazané', farba: 'bg-red-100 text-red-700' }
+    'priprava': { label: 'Príprava', farba: 'bg-yellow-900 text-yellow-300' },
+    'aktivna': { label: 'Aktívna', farba: 'bg-blue-900 text-blue-300' },
+    'ukoncena': { label: 'Ukončená', farba: 'bg-green-900 text-green-300' },
+    'vymazane': { label: 'Vymazané', farba: 'bg-red-900 text-red-300' }
   };
 
   const stavyEtap = {
-    'planovane': { label: 'Plánované', farba: 'bg-gray-100 text-gray-700' },
-    'vyroba': { label: 'Výroba', farba: 'bg-blue-100 text-blue-700' },
-    'povrchovaUprava': { label: 'Povrchová úprava', farba: 'bg-purple-100 text-purple-700' },
-    'montaz': { label: 'Montáž', farba: 'bg-orange-100 text-orange-700' },
-    'dokoncene': { label: 'Dokončené', farba: 'bg-green-100 text-green-700' }
+    'planovane': { label: 'Plánované', farba: 'bg-gray-700 text-gray-200' },
+    'vyroba': { label: 'Výroba', farba: 'bg-blue-900 text-blue-300' },
+    'povrchovaUprava': { label: 'Povrchová úprava', farba: 'bg-purple-900 text-purple-300' },
+    'montaz': { label: 'Montáž', farba: 'bg-orange-900 text-orange-300' },
+    'dokoncene': { label: 'Dokončené', farba: 'bg-green-900 text-green-300' }
   };
 
   // INIT
@@ -434,24 +434,24 @@ export default function ZamocnickaSprava() {
 
   if (zobrazenie === 'detail-casti' && aktualnaEtapa) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="min-h-screen bg-gray-900 p-6">
         <div className="max-w-7xl mx-auto">
 
           {/* Breadcrumb navigácia */}
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-            <button onClick={() => setZobrazenie('zoznam')} className="hover:text-blue-600">
+          <div className="flex items-center gap-2 text-sm text-gray-400 mb-6">
+            <button onClick={() => setZobrazenie('zoznam')} className="hover:text-blue-400">
               Zákazky
             </button>
             <span>/</span>
-            <button onClick={() => setZobrazenie('detail')} className="hover:text-blue-600">
+            <button onClick={() => setZobrazenie('detail')} className="hover:text-blue-400">
               {aktualnaZakazka?.nazov}
             </button>
             <span>/</span>
-            <button onClick={() => setZobrazenie('detail-etapy')} className="hover:text-blue-600">
+            <button onClick={() => setZobrazenie('detail-etapy')} className="hover:text-blue-400">
               {aktualnaEtapa?.nazov}
             </button>
             <span>/</span>
-            <span className="text-gray-800 font-medium">Časti</span>
+            <span className="text-gray-100 font-medium">Časti</span>
           </div>
 
           <DetailCasti

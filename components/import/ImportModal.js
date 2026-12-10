@@ -31,18 +31,18 @@ export default function ImportModal({ etapaId, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md">
+      <div className="bg-gray-800 rounded-xl shadow-xl p-6 w-full max-w-md">
 
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold text-gray-800">Import z Excelu</h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded">
+          <h2 className="text-xl font-bold text-gray-100">Import z Excelu</h2>
+          <button onClick={onClose} className="p-1 hover:bg-gray-700 rounded">
             <X size={20} />
           </button>
         </div>
 
         {/* Výber typu */}
-        <p className="text-sm text-gray-600 mb-3">Vyber typ súboru:</p>
+        <p className="text-sm text-gray-300 mb-3">Vyber typ súboru:</p>
         <div className="grid grid-cols-2 gap-3 mb-5">
           {[
             { key: 'dielce', label: 'Výkaz dielcov', popis: 'Plochý zoznam dielcov' },
@@ -53,20 +53,20 @@ export default function ImportModal({ etapaId, onClose, onSuccess }) {
               onClick={() => setTyp(t.key)}
               className={`p-3 rounded-lg border-2 text-left transition-all ${
                 typ === t.key
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-blue-600 bg-blue-950'
+                  : 'border-gray-700 hover:border-gray-600'
               }`}
             >
-              <FileSpreadsheet size={20} className={typ === t.key ? 'text-blue-600' : 'text-gray-400'} />
+              <FileSpreadsheet size={20} className={typ === t.key ? 'text-blue-400' : 'text-gray-500'} />
               <p className="font-medium text-sm mt-1">{t.label}</p>
-              <p className="text-xs text-gray-500">{t.popis}</p>
+              <p className="text-xs text-gray-400">{t.popis}</p>
             </button>
           ))}
         </div>
 
         {/* Upload */}
         <label className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
-          file ? 'border-green-400 bg-green-50' : 'border-gray-300 hover:border-gray-400 bg-gray-50'
+          file ? 'border-green-700 bg-green-950' : 'border-gray-600 hover:border-gray-500 bg-gray-900'
         }`}>
           <input
             type="file"
@@ -76,26 +76,26 @@ export default function ImportModal({ etapaId, onClose, onSuccess }) {
           />
           {file ? (
             <>
-              <CheckCircle size={24} className="text-green-500 mb-1" />
-              <p className="text-sm font-medium text-green-700">{file.name}</p>
+              <CheckCircle size={24} className="text-green-400 mb-1" />
+              <p className="text-sm font-medium text-green-300">{file.name}</p>
             </>
           ) : (
             <>
-              <Upload size={24} className="text-gray-400 mb-1" />
-              <p className="text-sm text-gray-500">Klikni alebo pretiahni .xlsx súbor</p>
+              <Upload size={24} className="text-gray-500 mb-1" />
+              <p className="text-sm text-gray-400">Klikni alebo pretiahni .xlsx súbor</p>
             </>
           )}
         </label>
 
         {/* Stav */}
         {stav === 'success' && (
-          <div className="mt-4 flex items-center gap-2 text-green-700 bg-green-50 rounded-lg p-3">
+          <div className="mt-4 flex items-center gap-2 text-green-300 bg-green-950 rounded-lg p-3">
             <CheckCircle size={18} />
             <span className="text-sm">{sprava}</span>
           </div>
         )}
         {stav === 'error' && (
-          <div className="mt-4 flex items-center gap-2 text-red-700 bg-red-50 rounded-lg p-3">
+          <div className="mt-4 flex items-center gap-2 text-red-300 bg-red-950 rounded-lg p-3">
             <AlertCircle size={18} />
             <span className="text-sm">{sprava}</span>
           </div>
@@ -105,7 +105,7 @@ export default function ImportModal({ etapaId, onClose, onSuccess }) {
         <div className="flex gap-3 mt-5">
           <button
             onClick={onClose}
-            className="flex-1 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+            className="flex-1 py-2 border border-gray-600 rounded-lg text-gray-200 hover:bg-gray-900"
           >
             Zrušiť
           </button>

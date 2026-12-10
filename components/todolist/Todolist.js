@@ -12,9 +12,9 @@ const KATEGORIE = {
 };
 
 const PRIORITY = {
-  vysoka: { label: 'Vysoká', farba: 'bg-red-100 text-red-700 border-red-200' },
-  stredna: { label: 'Stredná', farba: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  nizka: { label: 'Nízka', farba: 'bg-gray-100 text-gray-600 border-gray-200' }
+  vysoka: { label: 'Vysoká', farba: 'bg-red-900 text-red-300 border-red-800' },
+  stredna: { label: 'Stredná', farba: 'bg-yellow-900 text-yellow-300 border-yellow-800' },
+  nizka: { label: 'Nízka', farba: 'bg-gray-700 text-gray-300 border-gray-700' }
 };
 
 function formatDatum(d) {
@@ -88,44 +88,44 @@ export default function Todolist({ onSpat }) {
     });
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-900 p-6">
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <button onClick={onSpat} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+            <button onClick={onSpat} className="flex items-center gap-2 text-blue-400 hover:text-blue-300">
               <ArrowLeft size={20} /> Späť
             </button>
-            <h1 className="text-2xl font-bold text-gray-800">Todolist</h1>
+            <h1 className="text-2xl font-bold text-gray-100">Todolist</h1>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-600">
+          <label className="flex items-center gap-2 text-sm text-gray-300">
             <input type="checkbox" checked={showHotove} onChange={e => setShowHotove(e.target.checked)} />
             Zobraziť hotové
           </label>
         </div>
 
         {/* RÝCHLE PRIDANIE */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6">
+        <div className="bg-gray-800 rounded-lg shadow p-4 mb-6">
           <div className="grid md:grid-cols-6 gap-2 mb-2">
             <input type="text" placeholder="Nová úloha..." value={novaUloha.nazov}
               onChange={e => setNovaUloha({ ...novaUloha, nazov: e.target.value })}
-              className="md:col-span-2 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              className="md:col-span-2 px-3 py-2 border border-gray-600 rounded-lg text-sm" />
             <select value={novaUloha.kategoria} onChange={e => setNovaUloha({ ...novaUloha, kategoria: e.target.value })}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
               {Object.entries(KATEGORIE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
             <select value={novaUloha.priorita} onChange={e => setNovaUloha({ ...novaUloha, priorita: e.target.value })}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+              className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
               {Object.entries(PRIORITY).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
             </select>
             <input type="date" value={novaUloha.termin}
               onChange={e => setNovaUloha({ ...novaUloha, termin: e.target.value })}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+              className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
             <button onClick={handlePridat}
               className="flex items-center justify-center gap-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 text-sm">
               <Plus size={16} /> Pridať
             </button>
           </div>
-          <label className="flex items-center gap-2 text-xs text-gray-500">
+          <label className="flex items-center gap-2 text-xs text-gray-400">
             <input type="checkbox" checked={novaUloha.zavisiNaInom}
               onChange={e => setNovaUloha({ ...novaUloha, zavisiNaInom: e.target.checked })} />
             Závisí na niekom inom
@@ -134,41 +134,41 @@ export default function Todolist({ onSpat }) {
             <input type="text" placeholder="Na kom/čom závisí (napr. vyjadrenie investora)"
               value={novaUloha.zavislostPopis}
               onChange={e => setNovaUloha({ ...novaUloha, zavislostPopis: e.target.value })}
-              className="mt-1 w-full px-3 py-1.5 border border-gray-300 rounded-lg text-xs" />
+              className="mt-1 w-full px-3 py-1.5 border border-gray-600 rounded-lg text-xs" />
           )}
         </div>
 
         {/* ZOZNAM */}
         {loading ? (
-          <p className="text-center text-gray-400">Načítavam...</p>
+          <p className="text-center text-gray-500">Načítavam...</p>
         ) : zoradene.length === 0 ? (
-          <p className="text-center text-gray-400">Žiadne úlohy.</p>
+          <p className="text-center text-gray-500">Žiadne úlohy.</p>
         ) : (
           <div className="space-y-2">
             {zoradene.map(u => (
-              <div key={u.id} className={`bg-white rounded-lg shadow-sm border p-3 flex items-start gap-3 ${u.stav === 'hotovo' ? 'opacity-50' : ''}`}>
+              <div key={u.id} className={`bg-gray-800 rounded-lg shadow-sm border p-3 flex items-start gap-3 ${u.stav === 'hotovo' ? 'opacity-50' : ''}`}>
                 <button onClick={() => handlePrepni(u)}
-                  className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${u.stav === 'hotovo' ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
+                  className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${u.stav === 'hotovo' ? 'bg-green-500 border-green-600 text-white' : 'border-gray-600'}`}>
                   {u.stav === 'hotovo' && <Check size={14} />}
                 </button>
                 <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-medium text-gray-800 ${u.stav === 'hotovo' ? 'line-through' : ''}`}>{u.nazov}</p>
+                  <p className={`text-sm font-medium text-gray-100 ${u.stav === 'hotovo' ? 'line-through' : ''}`}>{u.nazov}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1">
                     <span className={`text-xs px-2 py-0.5 rounded border ${PRIORITY[u.priorita]?.farba || ''}`}>
                       {PRIORITY[u.priorita]?.label || u.priorita}
                     </span>
-                    <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{KATEGORIE[u.kategoria] || u.kategoria}</span>
-                    {u.zakazkaNazov && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{u.zakazkaNazov}</span>}
-                    {u.tag && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{u.tag}</span>}
-                    {u.termin && <span className="text-xs text-gray-500">do {formatDatum(u.termin)}</span>}
+                    <span className="text-xs bg-blue-950 text-blue-300 px-2 py-0.5 rounded">{KATEGORIE[u.kategoria] || u.kategoria}</span>
+                    {u.zakazkaNazov && <span className="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{u.zakazkaNazov}</span>}
+                    {u.tag && <span className="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{u.tag}</span>}
+                    {u.termin && <span className="text-xs text-gray-400">do {formatDatum(u.termin)}</span>}
                     {u.zavisi_na_inom && (
-                      <span className="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded">
+                      <span className="text-xs bg-orange-950 text-orange-300 px-2 py-0.5 rounded">
                         čaká na: {u.zavislost_popis || 'niekoho iného'}
                       </span>
                     )}
                   </div>
                 </div>
-                <button onClick={() => handleVymazat(u.id)} className="text-gray-300 hover:text-red-500 flex-shrink-0">
+                <button onClick={() => handleVymazat(u.id)} className="text-gray-600 hover:text-red-500 flex-shrink-0">
                   <Trash2 size={16} />
                 </button>
               </div>

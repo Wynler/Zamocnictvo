@@ -138,7 +138,7 @@ export default function PrehladKapacity() {
     }
   }
 
-  if (loading) return <p className="text-center text-gray-400 py-12">Načítavam...</p>;
+  if (loading) return <p className="text-center text-gray-500 py-12">Načítavam...</p>;
 
   // Zoskup riadky pod ich etapu (zachovaj poradie výskytu)
   const zoskupene = [];
@@ -152,10 +152,10 @@ export default function PrehladKapacity() {
   }
 
   return (
-    <div className="bg-white rounded-lg shadow overflow-hidden">
+    <div className="bg-gray-800 rounded-lg shadow overflow-hidden">
 
       {/* Legenda */}
-      <div className="flex items-center gap-4 px-4 py-2 border-b border-gray-100 text-xs text-gray-500">
+      <div className="flex items-center gap-4 px-4 py-2 border-b border-gray-800 text-xs text-gray-400">
         <span className="flex items-center gap-1.5"><span style={{ width: 14, height: 14, borderRadius: 3, background: '#3B6D11', display: 'inline-block' }} />Výroba</span>
         <span className="flex items-center gap-1.5"><span style={{ width: 14, height: 14, borderRadius: 3, background: '#7C3AED', display: 'inline-block' }} />Povrchová úprava</span>
         <span className="flex items-center gap-1.5"><span style={{ width: 14, height: 14, borderRadius: 3, background: VIKEND_PRUH, display: 'inline-block', border: '1px solid #D1D5DB' }} />Víkend</span>
@@ -163,17 +163,17 @@ export default function PrehladKapacity() {
       </div>
 
       {/* Navigácia */}
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-100 bg-gray-50">
-        <button onClick={() => setOffsetDni(o => o - 14)} className="p-1.5 rounded hover:bg-gray-200 flex"><ChevronLeft size={14} /><ChevronLeft size={14} /></button>
-        <button onClick={() => setOffsetDni(o => o - 7)} className="p-1.5 rounded hover:bg-gray-200"><ChevronLeft size={14} /></button>
-        <button onClick={() => setOffsetDni(-3)} className="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-gray-100 font-medium">Dnes</button>
-        <button onClick={() => setOffsetDni(o => o + 7)} className="p-1.5 rounded hover:bg-gray-200"><ChevronRight size={14} /></button>
-        <button onClick={() => setOffsetDni(o => o + 14)} className="p-1.5 rounded hover:bg-gray-200 flex"><ChevronRight size={14} /><ChevronRight size={14} /></button>
-        <div className="ml-auto flex items-center gap-1.5 text-xs text-gray-500">
+      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-gray-800 bg-gray-900">
+        <button onClick={() => setOffsetDni(o => o - 14)} className="p-1.5 rounded hover:bg-gray-700 flex"><ChevronLeft size={14} /><ChevronLeft size={14} /></button>
+        <button onClick={() => setOffsetDni(o => o - 7)} className="p-1.5 rounded hover:bg-gray-700"><ChevronLeft size={14} /></button>
+        <button onClick={() => setOffsetDni(-3)} className="px-3 py-1 text-xs border border-gray-600 rounded hover:bg-gray-700 font-medium">Dnes</button>
+        <button onClick={() => setOffsetDni(o => o + 7)} className="p-1.5 rounded hover:bg-gray-700"><ChevronRight size={14} /></button>
+        <button onClick={() => setOffsetDni(o => o + 14)} className="p-1.5 rounded hover:bg-gray-700 flex"><ChevronRight size={14} /><ChevronRight size={14} /></button>
+        <div className="ml-auto flex items-center gap-1.5 text-xs text-gray-400">
           <span className="mr-1">Rozsah:</span>
           {[14, 28, 42, 60].map(r => (
             <button key={r} onClick={() => setRozsahDni(r)}
-              className={`px-2.5 py-1 rounded border text-xs ${rozsahDni === r ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-300 hover:bg-gray-100'}`}>
+              className={`px-2.5 py-1 rounded border text-xs ${rozsahDni === r ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-600 hover:bg-gray-700'}`}>
               {r}d
             </button>
           ))}
@@ -204,13 +204,13 @@ export default function PrehladKapacity() {
           <div style={{ position: 'relative', zIndex: 1 }}>
 
             {/* Dátumy */}
-            <div className="flex border-b border-gray-200">
-              <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-200" />
+            <div className="flex border-b border-gray-700">
+              <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-700" />
               {dni.map((d, i) => {
                 const isTod = d.toDateString() === today.toDateString();
                 return (
                   <div key={i} style={{ width: DAY_W, flexShrink: 0 }}
-                    className={`text-center py-1.5 text-xs ${isTod ? 'font-bold text-red-600' : jePracovny(d) ? 'text-gray-600' : 'text-gray-400'}`}>
+                    className={`text-center py-1.5 text-xs ${isTod ? 'font-bold text-red-400' : jePracovny(d) ? 'text-gray-300' : 'text-gray-500'}`}>
                     {fmt(d)}
                   </div>
                 );
@@ -219,24 +219,24 @@ export default function PrehladKapacity() {
 
             {/* Riadky: etapy + časti */}
             {zoskupene.length === 0 ? (
-              <div className="p-8 text-center text-gray-400 text-sm">
+              <div className="p-8 text-center text-gray-500 text-sm">
                 Žiadne časti na naplánovanie. Rozdeľ etapu na časti v jej detaile.
               </div>
             ) : zoskupene.map((r) => {
               if (r.typ === 'etapa') {
                 return (
-                  <div key={`e-${r.etapaId}`} className="flex items-center border-b border-gray-200" style={{ height: ETAPA_H, background: '#F3F4F6' }}>
+                  <div key={`e-${r.etapaId}`} className="flex items-center border-b border-gray-700" style={{ height: ETAPA_H, background: '#F3F4F6' }}>
                     <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3 flex items-center gap-2">
-                      <span className="text-sm font-bold text-gray-800 uppercase tracking-wide truncate">
+                      <span className="text-sm font-bold text-gray-100 uppercase tracking-wide truncate">
                         {r.zakazkaNazov} — {r.nazov}
                       </span>
                       {r.etapaTag && (
-                        <span className="text-xs font-normal normal-case bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded flex-shrink-0">{r.etapaTag}</span>
+                        <span className="text-xs font-normal normal-case bg-gray-700 text-gray-300 px-1.5 py-0.5 rounded flex-shrink-0">{r.etapaTag}</span>
                       )}
                     </div>
                     <div className="flex-1 flex items-center">
                       {r.chybajucaBrana && (
-                        <span className="text-xs font-medium normal-case bg-red-100 text-red-700 px-2 py-0.5 rounded">
+                        <span className="text-xs font-medium normal-case bg-red-900 text-red-300 px-2 py-0.5 rounded">
                           Čaká na: {r.chybajucaBrana.label}
                         </span>
                       )}
@@ -251,11 +251,11 @@ export default function PrehladKapacity() {
               const povrchSeg = (povrchOd && povrchDo) ? pracovneSegmenty(povrchOd, povrchDo) : [];
 
               return (
-                <div key={r.castId} className="flex items-center border-b border-gray-100 hover:bg-white" style={{ height: ROW_H }}>
-                  <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3 flex items-center gap-2 border-r border-gray-200 bg-white">
+                <div key={r.castId} className="flex items-center border-b border-gray-800 hover:bg-gray-800" style={{ height: ROW_H }}>
+                  <div style={{ width: LABEL_W, flexShrink: 0 }} className="px-3 flex items-center gap-2 border-r border-gray-700 bg-gray-800">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-700 truncate">{r.castNazov}</p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-sm text-gray-200 truncate">{r.castNazov}</p>
+                      <p className="text-xs text-gray-500">
                         {r.hodiny != null ? `${Math.round(r.hodiny * 10) / 10} h` : ''}
                         {r.dni != null ? ` · ${r.dni} dní` : ''}
                         {r.etapaPovrchDni > 0 ? ` · povrch ${r.etapaPovrchDni} dní` : ''}
@@ -263,9 +263,9 @@ export default function PrehladKapacity() {
                       <div className="flex items-center gap-1.5 mt-1">
                         <input type="date" value={r.startOverride || r.start || ''}
                           onChange={e => handleNastavStart(r.castId, e.target.value)}
-                          className={`w-32 text-xs border rounded px-1.5 py-1 ${r.blokovane ? 'border-red-300' : 'border-gray-300'}`} />
+                          className={`w-32 text-xs border rounded px-1.5 py-1 ${r.blokovane ? 'border-red-700' : 'border-gray-600'}`} />
                         {r.startOverride && (
-                          <button onClick={() => handleNastavStart(r.castId, null)} className="text-xs text-blue-500 hover:underline whitespace-nowrap">
+                          <button onClick={() => handleNastavStart(r.castId, null)} className="text-xs text-blue-400 hover:underline whitespace-nowrap">
                             zrušiť
                           </button>
                         )}
@@ -276,12 +276,12 @@ export default function PrehladKapacity() {
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <button onClick={() => handleZmenPocetLudi(r.castId, -1)} disabled={ukladam === r.castId}
-                        className="p-1 rounded border border-gray-300 hover:bg-gray-100 disabled:opacity-50">
+                        className="p-1 rounded border border-gray-600 hover:bg-gray-700 disabled:opacity-50">
                         <Minus size={14} />
                       </button>
                       <span className="text-sm font-medium w-5 text-center">{r.pocetLudi}</span>
                       <button onClick={() => handleZmenPocetLudi(r.castId, 1)} disabled={ukladam === r.castId || r.pocetLudi >= maxKapacita}
-                        className="p-1 rounded border border-gray-300 hover:bg-gray-100 disabled:opacity-50">
+                        className="p-1 rounded border border-gray-600 hover:bg-gray-700 disabled:opacity-50">
                         <Plus size={14} />
                       </button>
                     </div>
@@ -330,8 +330,8 @@ export default function PrehladKapacity() {
             })}
 
             {/* Kapacita / deň — editovateľná */}
-            <div className="flex border-t-2 border-gray-300 bg-gray-50">
-              <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-200 px-3 py-1.5 text-xs text-gray-500 flex items-center">
+            <div className="flex border-t-2 border-gray-600 bg-gray-900">
+              <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-700 px-3 py-1.5 text-xs text-gray-400 flex items-center">
                 Kapacita / deň
               </div>
               {dni.map((d, i) => {
@@ -342,7 +342,7 @@ export default function PrehladKapacity() {
                       type="number" min="0"
                       value={kapacita[key] ?? DEFAULT_KAPACITA}
                       onChange={e => handleZmenKapacity(key, e.target.value)}
-                      className="w-9 text-center text-xs border border-gray-200 rounded"
+                      className="w-9 text-center text-xs border border-gray-700 rounded"
                     />
                   </div>
                 );
@@ -350,8 +350,8 @@ export default function PrehladKapacity() {
             </div>
 
             {/* Zadelení / deň */}
-            <div className="flex border-b border-gray-200 bg-gray-50">
-              <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-200 px-3 py-1.5 text-xs text-gray-500 flex items-center">
+            <div className="flex border-b border-gray-700 bg-gray-900">
+              <div style={{ width: LABEL_W, flexShrink: 0 }} className="border-r border-gray-700 px-3 py-1.5 text-xs text-gray-400 flex items-center">
                 Zadelení / deň
               </div>
               {dni.map((d, i) => {
@@ -361,7 +361,7 @@ export default function PrehladKapacity() {
                 const over = zadeleni > kap;
                 return (
                   <div key={i} style={{ width: DAY_W, flexShrink: 0 }}
-                    className={`py-1.5 text-center text-xs font-medium ${over ? 'text-red-600 bg-red-50' : 'text-gray-600'}`}>
+                    className={`py-1.5 text-center text-xs font-medium ${over ? 'text-red-400 bg-red-950' : 'text-gray-300'}`}>
                     {zadeleni}
                   </div>
                 );

@@ -65,8 +65,8 @@ export default function PlatneEtapy({ etapaId }) {
     return (
       <div className="mt-4 pt-4 border-t">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-500 uppercase">Platne</h3>
-          <button onClick={() => setShowForm(true)} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
+          <h3 className="text-sm font-semibold text-gray-400 uppercase">Platne</h3>
+          <button onClick={() => setShowForm(true)} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
             <Plus size={14} /> Pridať platňu
           </button>
         </div>
@@ -77,32 +77,32 @@ export default function PlatneEtapy({ etapaId }) {
   return (
     <div className="mt-4 pt-4 border-t">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-500 uppercase">Platne</h3>
-        <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700">
+        <h3 className="text-sm font-semibold text-gray-400 uppercase">Platne</h3>
+        <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
           <Plus size={14} /> Pridať platňu
         </button>
       </div>
 
       {showForm && (
-        <div className="bg-gray-50 rounded-lg p-3 mb-3 grid md:grid-cols-7 gap-2">
+        <div className="bg-gray-900 rounded-lg p-3 mb-3 grid md:grid-cols-7 gap-2">
           <input type="text" placeholder="Popis (napr. PK6 100x100)" value={novy.popis}
             onChange={e => setNovy({ ...novy, popis: e.target.value })}
-            className="px-2 py-1.5 border border-gray-300 rounded text-sm md:col-span-2" />
+            className="px-2 py-1.5 border border-gray-600 rounded text-sm md:col-span-2" />
           <input type="number" step="0.1" placeholder="Hrúbka mm" value={novy.hrubka}
             onChange={e => setNovy({ ...novy, hrubka: e.target.value })}
-            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+            className="px-2 py-1.5 border border-gray-600 rounded text-sm" />
           <input type="text" placeholder="Akosť" value={novy.akost}
             onChange={e => setNovy({ ...novy, akost: e.target.value })}
-            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+            className="px-2 py-1.5 border border-gray-600 rounded text-sm" />
           <input type="number" placeholder="Počet ks" value={novy.pocetKs}
             onChange={e => setNovy({ ...novy, pocetKs: e.target.value })}
-            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+            className="px-2 py-1.5 border border-gray-600 rounded text-sm" />
           <input type="number" step="0.01" placeholder="Hmotnosť kg" value={novy.hmotnost}
             onChange={e => setNovy({ ...novy, hmotnost: e.target.value })}
-            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+            className="px-2 py-1.5 border border-gray-600 rounded text-sm" />
           <input type="date" value={novy.zadaneDatum}
             onChange={e => setNovy({ ...novy, zadaneDatum: e.target.value })}
-            className="px-2 py-1.5 border border-gray-300 rounded text-sm" />
+            className="px-2 py-1.5 border border-gray-600 rounded text-sm" />
           <button onClick={handlePridat} className="bg-blue-600 text-white px-3 py-1.5 rounded text-sm hover:bg-blue-700 md:col-span-7">Uložiť</button>
         </div>
       )}
@@ -111,7 +111,7 @@ export default function PlatneEtapy({ etapaId }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-gray-500 uppercase">
+              <tr className="text-left text-xs text-gray-400 uppercase">
                 <th className="px-2 py-1.5"></th>
                 <th className="px-2 py-1.5">Popis</th>
                 <th className="px-2 py-1.5">Hrúbka</th>
@@ -122,23 +122,23 @@ export default function PlatneEtapy({ etapaId }) {
                 <th className="px-2 py-1.5"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-800">
               {platne.map(p => (
                 <tr key={p.id} className={p.spravene ? 'opacity-50' : ''}>
                   <td className="px-2 py-2">
                     <button onClick={() => handlePrepnut(p)}
-                      className={`w-5 h-5 rounded border flex items-center justify-center ${p.spravene ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300'}`}>
+                      className={`w-5 h-5 rounded border flex items-center justify-center ${p.spravene ? 'bg-green-500 border-green-600 text-white' : 'border-gray-600'}`}>
                       {p.spravene && <Check size={14} />}
                     </button>
                   </td>
-                  <td className={`px-2 py-2 font-medium text-gray-800 ${p.spravene ? 'line-through' : ''}`}>{p.popis}</td>
-                  <td className="px-2 py-2 text-gray-600">{p.hrubka || '-'}</td>
-                  <td className="px-2 py-2 text-gray-600">{p.akost || '-'}</td>
-                  <td className="px-2 py-2 text-gray-600">{p.pocet_ks || '-'}</td>
-                  <td className="px-2 py-2 text-gray-600">{p.hmotnost || '-'}</td>
-                  <td className="px-2 py-2 text-gray-500">{formatDatum(p.zadane_datum)}</td>
+                  <td className={`px-2 py-2 font-medium text-gray-100 ${p.spravene ? 'line-through' : ''}`}>{p.popis}</td>
+                  <td className="px-2 py-2 text-gray-300">{p.hrubka || '-'}</td>
+                  <td className="px-2 py-2 text-gray-300">{p.akost || '-'}</td>
+                  <td className="px-2 py-2 text-gray-300">{p.pocet_ks || '-'}</td>
+                  <td className="px-2 py-2 text-gray-300">{p.hmotnost || '-'}</td>
+                  <td className="px-2 py-2 text-gray-400">{formatDatum(p.zadane_datum)}</td>
                   <td className="px-2 py-2">
-                    <button onClick={() => handleVymazat(p.id)} className="text-gray-300 hover:text-red-500">
+                    <button onClick={() => handleVymazat(p.id)} className="text-gray-600 hover:text-red-500">
                       <Trash2 size={14} />
                     </button>
                   </td>

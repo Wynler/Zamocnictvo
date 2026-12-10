@@ -5,88 +5,88 @@ export default function NovaZakazka({
   onZrusit
 }) {
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-900 p-6">
       <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Nová zákazka</h2>
+        <div className="bg-gray-800 rounded-lg shadow p-6">
+          <h2 className="text-2xl font-bold text-gray-100 mb-6">Nová zákazka</h2>
           
           <div className="space-y-6">
             {/* ZÁKLADNÉ ÚDAJE */}
             <div className="border-b pb-4">
-              <h3 className="text-lg font-semibold text-gray-700 mb-4">Základné údaje</h3>
+              <h3 className="text-lg font-semibold text-gray-200 mb-4">Základné údaje</h3>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Názov zákazky *
                   </label>
                   <input
                     type="text"
                     value={novaZakazka.nazov}
                     onChange={(e) => setNovaZakazka({...novaZakazka, nazov: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                     placeholder="napr. Zábradlie rodinný dom"
                   />
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-200 mb-2">
                       Číslo zákazky (pre účtovníctvo)
                     </label>
                 <input
                       type="text"
                       value={novaZakazka.cisloZakazky}
                       onChange={(e) => setNovaZakazka({...novaZakazka, cisloZakazky: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                      className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                       placeholder="napr. ZAK-2024-001"
                   />
                 </div>      
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Meno zákazníka *
                   </label>
                   <input
                     type="text"
                     value={novaZakazka.zakaznik}
                     onChange={(e) => setNovaZakazka({...novaZakazka, zakaznik: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                     placeholder="napr. Ján Novák"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Kontaktná osoba
                   </label>
                   <input
                     type="text"
                     value={novaZakazka.kontaktnaOsoba}
                     onChange={(e) => setNovaZakazka({...novaZakazka, kontaktnaOsoba: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Telefón
                   </label>
                   <input
                     type="tel"
                     value={novaZakazka.telefon}
                     onChange={(e) => setNovaZakazka({...novaZakazka, telefon: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Email
                   </label>
                   <input
                     type="email"
                     value={novaZakazka.email}
                     onChange={(e) => setNovaZakazka({...novaZakazka, email: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
               </div>
@@ -94,49 +94,49 @@ export default function NovaZakazka({
 
             {/* FAKTURAČNÉ ÚDAJE */}
             <div className="border-b pb-4">
-              <h3 className="text-lg font-semibold text-gray-700 mb-4">Fakturačné údaje</h3>
+              <h3 className="text-lg font-semibold text-gray-200 mb-4">Fakturačné údaje</h3>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Názov firmy
                   </label>
                   <input
                     type="text"
                     value={novaZakazka.nazovFirmy}
                     onChange={(e) => setNovaZakazka({...novaZakazka, nazovFirmy: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">IČO</label>
+                  <label className="block text-sm font-medium text-gray-200 mb-2">IČO</label>
                   <input
                     type="text"
                     value={novaZakazka.ico}
                     onChange={(e) => setNovaZakazka({...novaZakazka, ico: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">DIČ</label>
+                  <label className="block text-sm font-medium text-gray-200 mb-2">DIČ</label>
                   <input
                     type="text"
                     value={novaZakazka.dic}
                     onChange={(e) => setNovaZakazka({...novaZakazka, dic: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-200 mb-2">
                     Fakturačná adresa
                   </label>
                   <input
                     type="text"
                     value={novaZakazka.adresa}
                     onChange={(e) => setNovaZakazka({...novaZakazka, adresa: e.target.value})}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="w-full px-4 py-2 border border-gray-600 rounded-lg"
                   />
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default function NovaZakazka({
             </button>
             <button
               onClick={onZrusit}
-              className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-6 py-3 border border-gray-600 rounded-lg hover:bg-gray-900"
             >
               Zrušiť
             </button>

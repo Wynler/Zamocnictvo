@@ -92,15 +92,15 @@ export default function RozdelitEtapuModal({ etapa, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      <div className="bg-gray-800 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
 
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b">
           <div>
-            <h2 className="text-xl font-bold text-gray-800">Rozdeliť projekt</h2>
-            <p className="text-sm text-gray-500 mt-1">{etapa.nazov}</p>
+            <h2 className="text-xl font-bold text-gray-100">Rozdeliť projekt</h2>
+            <p className="text-sm text-gray-400 mt-1">{etapa.nazov}</p>
           </div>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded">
+          <button onClick={onClose} className="p-1 hover:bg-gray-700 rounded">
             <X size={20} />
           </button>
         </div>
@@ -108,23 +108,23 @@ export default function RozdelitEtapuModal({ etapa, onClose, onSuccess }) {
         {/* Názov časti */}
         <div className="px-6 pt-4 grid grid-cols-3 gap-3">
           <div className="col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Názov novej časti</label>
+            <label className="block text-sm font-medium text-gray-200 mb-1">Názov novej časti</label>
             <input
               type="text"
               value={nazovCasti}
               onChange={e => setNazovCasti(e.target.value)}
               placeholder="napr. Časť 1 — výroba január"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Počet ľudí</label>
+            <label className="block text-sm font-medium text-gray-200 mb-1">Počet ľudí</label>
             <input
               type="number" min="0" step="1"
               value={pocetLudiCasti}
               onChange={e => setPocetLudiCasti(e.target.value)}
               placeholder={etapa.pocetLudi ? String(etapa.pocetLudi) : '—'}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
@@ -135,14 +135,14 @@ export default function RozdelitEtapuModal({ etapa, onClose, onSuccess }) {
             <thead>
               <tr className="border-b">
                 <th className="text-left py-2 w-8"></th>
-                <th className="text-left py-2 text-gray-500 font-medium">Č. dielca</th>
-                <th className="text-left py-2 text-gray-500 font-medium">Názov</th>
-                <th className="text-right py-2 text-gray-500 font-medium">Celkom</th>
-                <th className="text-right py-2 text-gray-500 font-medium">Zostatok</th>
-                <th className="text-right py-2 text-gray-500 font-medium">Do tejto časti</th>
+                <th className="text-left py-2 text-gray-400 font-medium">Č. dielca</th>
+                <th className="text-left py-2 text-gray-400 font-medium">Názov</th>
+                <th className="text-right py-2 text-gray-400 font-medium">Celkom</th>
+                <th className="text-right py-2 text-gray-400 font-medium">Zostatok</th>
+                <th className="text-right py-2 text-gray-400 font-medium">Do tejto časti</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-800">
               {dielce.map(d => {
                 const uzZaradene = zaradenie[d.id] || 0;
                 const zostatok = Number(d.mnozstvo) - uzZaradene;
@@ -150,21 +150,21 @@ export default function RozdelitEtapuModal({ etapa, onClose, onSuccess }) {
                 const jeNedostupny = zostatok <= 0;
 
                 return (
-                  <tr key={d.id} className={jeNedostupny ? 'opacity-40' : 'hover:bg-gray-50'}>
+                  <tr key={d.id} className={jeNedostupny ? 'opacity-40' : 'hover:bg-gray-900'}>
                     <td className="py-3">
                       <input
                         type="checkbox"
                         checked={vybrane.zaskrtnute}
                         disabled={jeNedostupny}
                         onChange={() => toggleDielec(d.id, zostatok)}
-                        className="w-4 h-4 rounded border-gray-300 text-blue-600"
+                        className="w-4 h-4 rounded border-gray-600 text-blue-400"
                       />
                     </td>
-                    <td className="py-3 font-mono text-gray-500 text-xs">{d.cislo_dielca || '—'}</td>
-                    <td className="py-3 text-gray-800">{d.nazov || '—'}</td>
-                    <td className="py-3 text-right text-gray-600">{d.mnozstvo}</td>
+                    <td className="py-3 font-mono text-gray-400 text-xs">{d.cislo_dielca || '—'}</td>
+                    <td className="py-3 text-gray-100">{d.nazov || '—'}</td>
+                    <td className="py-3 text-right text-gray-300">{d.mnozstvo}</td>
                     <td className="py-3 text-right">
-                      <span className={`font-medium ${zostatok > 0 ? 'text-green-600' : 'text-gray-400'}`}>
+                      <span className={`font-medium ${zostatok > 0 ? 'text-green-400' : 'text-gray-500'}`}>
                         {zostatok}
                       </span>
                     </td>
@@ -177,10 +177,10 @@ export default function RozdelitEtapuModal({ etapa, onClose, onSuccess }) {
                           step="1"
                           value={vybrane.mnozstvo}
                           onChange={e => zmenMnozstvo(d.id, e.target.value, zostatok)}
-                          className="w-20 px-2 py-1 border border-blue-300 rounded text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-20 px-2 py-1 border border-blue-700 rounded text-right focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       ) : (
-                        <span className="text-gray-300">—</span>
+                        <span className="text-gray-600">—</span>
                       )}
                     </td>
                   </tr>
@@ -192,12 +192,12 @@ export default function RozdelitEtapuModal({ etapa, onClose, onSuccess }) {
 
         {/* Chyba */}
         {chyba && (
-          <div className="mx-6 mb-2 px-3 py-2 bg-red-50 text-red-700 text-sm rounded-lg">{chyba}</div>
+          <div className="mx-6 mb-2 px-3 py-2 bg-red-950 text-red-300 text-sm rounded-lg">{chyba}</div>
         )}
 
         {/* Footer */}
         <div className="flex gap-3 p-6 border-t">
-          <button onClick={onClose} className="flex-1 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+          <button onClick={onClose} className="flex-1 py-2 border border-gray-600 rounded-lg text-gray-200 hover:bg-gray-900">
             Zrušiť
           </button>
           <button
