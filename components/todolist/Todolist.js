@@ -1,6 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, Trash2, Check, RotateCcw } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { ArrowLeft, Plus, Trash2, Check, X } from 'lucide-react';
 import { nacitajUlohy, pridajUlohu, prepniStavUlohy, vymazUlohu } from '../../lib/api/todolist';
 
 const KATEGORIE = {
@@ -17,19 +17,43 @@ const PRIORITY = {
   nizka: { label: 'Nízka', farba: 'bg-gray-700 text-gray-300 border-gray-700' }
 };
 
+const TERMIN_FILTRE = {
+  vsetky: 'Všetky',
+  po_termine: 'Po termíne',
+  tento_tyzden: 'Tento týždeň',
+  bez_terminu: 'Bez termínu'
+};
+
 function formatDatum(d) {
   if (!d) return '—';
   return new Date(d).toLocaleDateString('sk-SK');
+}
+
+function jeTentoTyzden(datumStr) {
+  const d = new Date(datumStr);
+  const dnes = new Date();
+  dnes.setHours(0, 0, 0, 0);
+  const koniecTyzdna = new Date(dnes);
+  koniecTyzdna.setDate(dnes.getDate() + (7 - dnes.getDay()));
+  return d >= dnes && d <= koniecTyzdna;
 }
 
 export default function Todolist({ onSpat }) {
   const [ulohy, setUlohy] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showHotove, setShowHotove] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const [novaUloha, setNovaUloha] = useState({
     nazov: '', kategoria: 'ine', termin: '', priorita: 'stredna',
     zavisiNaInom: false, zavislostPopis: ''
   });
+
+  // FILTRE
+  const [filterZakazka, setFilterZakazka] = useState('vsetky');
+  const [filterTag, setFilterTag] = useState('vsetky');
+  const [filterKategoria, setFilterKategoria] = useState('vsetky');
+  const [filterPriorita, setFilterPriorita] = useState('vsetky');
+  const [filterTermin, setFilterTermin] = useState('vsetky');
 
   useEffect(() => { nacitaj(); }, []);
 
@@ -49,6 +73,7 @@ export default function Todolist({ onSpat }) {
     try {
       await pridajUlohu(novaUloha);
       setNovaUloha({ nazov: '', kategoria: 'ine', termin: '', priorita: 'stredna', zavisiNaInom: false, zavislostPopis: '' });
+      setShowForm(false);
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
@@ -74,8 +99,45 @@ export default function Todolist({ onSpat }) {
     }
   }
 
+  // Zoznam zákaziek, ktoré sa dajú vybrať vo filtri (len tie, čo sa reálne vyskytujú v úlohách)
+  const zakazkyNaVyber = useMemo(() => {
+    const mapa = new Map();
+    for (const u of ulohy) {
+      if (u.zakazka_id && u.zakazkaNazov) mapa.set(u.zakazka_id, u.zakazkaNazov);
+    }
+    return Array.from(mapa.entries()).map(([id, nazov]) => ({ id, nazov }));
+  }, [ulohy]);
+
+  // Tagy (projekty) dostupné pre aktuálne vybranú zákazku
+  const tagyNaVyber = useMemo(() => {
+    if (filterZakazka === 'vsetky') return [];
+    const set = new Set();
+    for (const u of ulohy) {
+      if (String(u.zakazka_id) === String(filterZakazka) && u.tag) set.add(u.tag);
+    }
+    return Array.from(set);
+  }, [ulohy, filterZakazka]);
+
+  function handleZmenZakazku(hodnota) {
+    setFilterZakazka(hodnota);
+    setFilterTag('vsetky');
+  }
+
   const zoradene = ulohy
     .filter(u => showHotove || u.stav !== 'hotovo')
+    .filter(u => filterZakazka === 'vsetky' || String(u.zakazka_id) === String(filterZakazka))
+    .filter(u => filterTag === 'vsetky' || u.tag === filterTag)
+    .filter(u => filterKategoria === 'vsetky' || u.kategoria === filterKategoria)
+    .filter(u => filterPriorita === 'vsetky' || u.priorita === filterPriorita)
+    .filter(u => {
+      if (filterTermin === 'vsetky') return true;
+      if (filterTermin === 'bez_terminu') return !u.termin;
+      if (!u.termin) return false;
+      const dnesIso = new Date().toISOString().slice(0, 10);
+      if (filterTermin === 'po_termine') return u.termin < dnesIso;
+      if (filterTermin === 'tento_tyzden') return jeTentoTyzden(u.termin);
+      return true;
+    })
     .sort((a, b) => {
       if (a.stav !== b.stav) return a.stav === 'hotovo' ? 1 : -1;
       const poradiePriority = { vysoka: 0, stredna: 1, nizka: 2 };
@@ -87,56 +149,89 @@ export default function Todolist({ onSpat }) {
       return a.termin.localeCompare(b.termin);
     });
 
+  const selectTrieda = "px-2.5 py-1.5 border border-gray-600 rounded-lg text-xs bg-gray-800 text-gray-200";
+
   return (
     <div className="min-h-screen bg-gray-900 p-6">
       <div className="max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
             <button onClick={onSpat} className="flex items-center gap-2 text-blue-400 hover:text-blue-300">
               <ArrowLeft size={20} /> Späť
             </button>
             <h1 className="text-2xl font-bold text-gray-100">Todolist</h1>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-300">
+          <button onClick={() => setShowForm(v => !v)}
+            className="flex items-center gap-2 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 text-sm">
+            {showForm ? <X size={16} /> : <Plus size={16} />} {showForm ? 'Zrušiť' : 'Nová úloha'}
+          </button>
+        </div>
+
+        {/* FILTRE */}
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <select value={filterZakazka} onChange={e => handleZmenZakazku(e.target.value)} className={selectTrieda}>
+            <option value="vsetky">Všetky zákazky</option>
+            {zakazkyNaVyber.map(z => <option key={z.id} value={z.id}>{z.nazov}</option>)}
+          </select>
+          {tagyNaVyber.length > 0 && (
+            <select value={filterTag} onChange={e => setFilterTag(e.target.value)} className={selectTrieda}>
+              <option value="vsetky">Všetky projekty</option>
+              {tagyNaVyber.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          )}
+          <select value={filterKategoria} onChange={e => setFilterKategoria(e.target.value)} className={selectTrieda}>
+            <option value="vsetky">Všetky kategórie</option>
+            {Object.entries(KATEGORIE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <select value={filterPriorita} onChange={e => setFilterPriorita(e.target.value)} className={selectTrieda}>
+            <option value="vsetky">Všetky priority</option>
+            {Object.entries(PRIORITY).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
+          </select>
+          <select value={filterTermin} onChange={e => setFilterTermin(e.target.value)} className={selectTrieda}>
+            {Object.entries(TERMIN_FILTRE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <label className="flex items-center gap-1.5 text-xs text-gray-400 ml-auto">
             <input type="checkbox" checked={showHotove} onChange={e => setShowHotove(e.target.checked)} />
             Zobraziť hotové
           </label>
         </div>
 
-        {/* RÝCHLE PRIDANIE */}
-        <div className="bg-gray-800 rounded-lg shadow p-4 mb-6">
-          <div className="grid md:grid-cols-6 gap-2 mb-2">
-            <input type="text" placeholder="Nová úloha..." value={novaUloha.nazov}
-              onChange={e => setNovaUloha({ ...novaUloha, nazov: e.target.value })}
-              className="md:col-span-2 px-3 py-2 border border-gray-600 rounded-lg text-sm" />
-            <select value={novaUloha.kategoria} onChange={e => setNovaUloha({ ...novaUloha, kategoria: e.target.value })}
-              className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
-              {Object.entries(KATEGORIE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-            <select value={novaUloha.priorita} onChange={e => setNovaUloha({ ...novaUloha, priorita: e.target.value })}
-              className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
-              {Object.entries(PRIORITY).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
-            </select>
-            <input type="date" value={novaUloha.termin}
-              onChange={e => setNovaUloha({ ...novaUloha, termin: e.target.value })}
-              className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
-            <button onClick={handlePridat}
-              className="flex items-center justify-center gap-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 text-sm">
-              <Plus size={16} /> Pridať
-            </button>
+        {/* PRIDANIE ÚLOHY (skryté za tlačidlom) */}
+        {showForm && (
+          <div className="bg-gray-800 rounded-lg shadow p-4 mb-6">
+            <div className="grid md:grid-cols-6 gap-2 mb-2">
+              <input type="text" placeholder="Nová úloha..." value={novaUloha.nazov}
+                onChange={e => setNovaUloha({ ...novaUloha, nazov: e.target.value })}
+                className="md:col-span-2 px-3 py-2 border border-gray-600 rounded-lg text-sm" />
+              <select value={novaUloha.kategoria} onChange={e => setNovaUloha({ ...novaUloha, kategoria: e.target.value })}
+                className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
+                {Object.entries(KATEGORIE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+              <select value={novaUloha.priorita} onChange={e => setNovaUloha({ ...novaUloha, priorita: e.target.value })}
+                className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
+                {Object.entries(PRIORITY).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
+              </select>
+              <input type="date" value={novaUloha.termin}
+                onChange={e => setNovaUloha({ ...novaUloha, termin: e.target.value })}
+                className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
+              <button onClick={handlePridat}
+                className="flex items-center justify-center gap-1 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 text-sm">
+                <Plus size={16} /> Pridať
+              </button>
+            </div>
+            <label className="flex items-center gap-2 text-xs text-gray-400">
+              <input type="checkbox" checked={novaUloha.zavisiNaInom}
+                onChange={e => setNovaUloha({ ...novaUloha, zavisiNaInom: e.target.checked })} />
+              Závisí na niekom inom
+            </label>
+            {novaUloha.zavisiNaInom && (
+              <input type="text" placeholder="Na kom/čom závisí (napr. vyjadrenie investora)"
+                value={novaUloha.zavislostPopis}
+                onChange={e => setNovaUloha({ ...novaUloha, zavislostPopis: e.target.value })}
+                className="mt-1 w-full px-3 py-1.5 border border-gray-600 rounded-lg text-xs" />
+            )}
           </div>
-          <label className="flex items-center gap-2 text-xs text-gray-400">
-            <input type="checkbox" checked={novaUloha.zavisiNaInom}
-              onChange={e => setNovaUloha({ ...novaUloha, zavisiNaInom: e.target.checked })} />
-            Závisí na niekom inom
-          </label>
-          {novaUloha.zavisiNaInom && (
-            <input type="text" placeholder="Na kom/čom závisí (napr. vyjadrenie investora)"
-              value={novaUloha.zavislostPopis}
-              onChange={e => setNovaUloha({ ...novaUloha, zavislostPopis: e.target.value })}
-              className="mt-1 w-full px-3 py-1.5 border border-gray-600 rounded-lg text-xs" />
-          )}
-        </div>
+        )}
 
         {/* ZOZNAM */}
         {loading ? (
