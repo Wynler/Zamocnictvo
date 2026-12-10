@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, Plus, Trash2, Check, X } from 'lucide-react';
-import { nacitajUlohy, pridajUlohu, prepniStavUlohy, vymazUlohu } from '../../lib/api/todolist';
+import { ArrowLeft, Plus, Trash2, Check, X, Pencil } from 'lucide-react';
+import { nacitajUlohy, pridajUlohu, aktualizujUlohu, prepniStavUlohy, vymazUlohu } from '../../lib/api/todolist';
 
 const KATEGORIE = {
   zakazka: 'Zákazka',
@@ -47,6 +47,8 @@ export default function Todolist({ onSpat }) {
     nazov: '', kategoria: 'ine', termin: '', priorita: 'stredna',
     zavisiNaInom: false, zavislostPopis: ''
   });
+  const [editId, setEditId] = useState(null);
+  const [editForm, setEditForm] = useState(null);
 
   // FILTRE
   const [filterZakazka, setFilterZakazka] = useState('vsetky');
@@ -93,6 +95,28 @@ export default function Todolist({ onSpat }) {
     if (!confirm('Vymazať úlohu?')) return;
     try {
       await vymazUlohu(id);
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  function zacniEditovat(u) {
+    setEditId(u.id);
+    setEditForm({
+      nazov: u.nazov || '', popis: u.popis || '', kategoria: u.kategoria || 'ine',
+      termin: u.termin || '', priorita: u.priorita || 'stredna',
+      zavisiNaInom: !!u.zavisi_na_inom, zavislostPopis: u.zavislost_popis || '',
+      zakazkaId: u.zakazka_id || null, tag: u.tag || null, stav: u.stav
+    });
+  }
+
+  async function handleUlozitEditaciu() {
+    if (!editForm.nazov.trim()) return;
+    try {
+      await aktualizujUlohu(editId, editForm);
+      setEditId(null);
+      setEditForm(null);
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
@@ -240,34 +264,82 @@ export default function Todolist({ onSpat }) {
           <p className="text-center text-gray-500">Žiadne úlohy.</p>
         ) : (
           <div className="space-y-2">
-            {zoradene.map(u => (
-              <div key={u.id} className={`bg-gray-800 rounded-lg shadow-sm border p-3 flex items-start gap-3 ${u.stav === 'hotovo' ? 'opacity-50' : ''}`}>
-                <button onClick={() => handlePrepni(u)}
-                  className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${u.stav === 'hotovo' ? 'bg-green-500 border-green-600 text-white' : 'border-gray-600'}`}>
-                  {u.stav === 'hotovo' && <Check size={14} />}
-                </button>
-                <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-medium text-gray-100 ${u.stav === 'hotovo' ? 'line-through' : ''}`}>{u.nazov}</p>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                    <span className={`text-xs px-2 py-0.5 rounded border ${PRIORITY[u.priorita]?.farba || ''}`}>
-                      {PRIORITY[u.priorita]?.label || u.priorita}
-                    </span>
-                    <span className="text-xs bg-blue-950 text-blue-300 px-2 py-0.5 rounded">{KATEGORIE[u.kategoria] || u.kategoria}</span>
-                    {u.zakazkaNazov && <span className="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{u.zakazkaNazov}</span>}
-                    {u.tag && <span className="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{u.tag}</span>}
-                    {u.termin && <span className="text-xs text-gray-400">do {formatDatum(u.termin)}</span>}
-                    {u.zavisi_na_inom && (
-                      <span className="text-xs bg-orange-950 text-orange-300 px-2 py-0.5 rounded">
-                        čaká na: {u.zavislost_popis || 'niekoho iného'}
-                      </span>
+            {zoradene.map(u => {
+              if (editId === u.id) {
+                return (
+                  <div key={u.id} className="bg-gray-800 rounded-lg shadow-sm border border-blue-700 p-3">
+                    <div className="grid md:grid-cols-2 gap-2 mb-2">
+                      <input type="text" placeholder="Názov" value={editForm.nazov}
+                        onChange={e => setEditForm({ ...editForm, nazov: e.target.value })}
+                        className="px-3 py-2 border border-gray-600 rounded-lg text-sm md:col-span-2" />
+                      <textarea placeholder="Poznámka" value={editForm.popis} rows={2}
+                        onChange={e => setEditForm({ ...editForm, popis: e.target.value })}
+                        className="px-3 py-2 border border-gray-600 rounded-lg text-sm md:col-span-2" />
+                      <select value={editForm.kategoria} onChange={e => setEditForm({ ...editForm, kategoria: e.target.value })}
+                        className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
+                        {Object.entries(KATEGORIE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                      </select>
+                      <select value={editForm.priorita} onChange={e => setEditForm({ ...editForm, priorita: e.target.value })}
+                        className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
+                        {Object.entries(PRIORITY).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
+                      </select>
+                      <input type="date" value={editForm.termin}
+                        onChange={e => setEditForm({ ...editForm, termin: e.target.value })}
+                        className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
+                      <input type="text" placeholder="Štítok/projekt (napr. 203)" value={editForm.tag || ''}
+                        onChange={e => setEditForm({ ...editForm, tag: e.target.value })}
+                        className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
+                    </div>
+                    <label className="flex items-center gap-2 text-xs text-gray-400 mb-2">
+                      <input type="checkbox" checked={editForm.zavisiNaInom}
+                        onChange={e => setEditForm({ ...editForm, zavisiNaInom: e.target.checked })} />
+                      Závisí na niekom inom
+                    </label>
+                    {editForm.zavisiNaInom && (
+                      <input type="text" placeholder="Na kom/čom závisí" value={editForm.zavislostPopis}
+                        onChange={e => setEditForm({ ...editForm, zavislostPopis: e.target.value })}
+                        className="w-full px-3 py-1.5 border border-gray-600 rounded-lg text-xs mb-2" />
                     )}
+                    <div className="flex gap-2">
+                      <button onClick={handleUlozitEditaciu} className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-blue-700">Uložiť</button>
+                      <button onClick={() => { setEditId(null); setEditForm(null); }} className="bg-gray-700 text-gray-100 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-600">Zrušiť</button>
+                    </div>
                   </div>
+                );
+              }
+              return (
+                <div key={u.id} className={`bg-gray-800 rounded-lg shadow-sm border p-3 flex items-start gap-3 ${u.stav === 'hotovo' ? 'opacity-50' : ''}`}>
+                  <button onClick={() => handlePrepni(u)}
+                    className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded border flex items-center justify-center ${u.stav === 'hotovo' ? 'bg-green-500 border-green-600 text-white' : 'border-gray-600'}`}>
+                    {u.stav === 'hotovo' && <Check size={14} />}
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <p className={`text-sm font-medium text-gray-100 ${u.stav === 'hotovo' ? 'line-through' : ''}`}>{u.nazov}</p>
+                    {u.popis && <p className="text-xs text-gray-400 mt-0.5">{u.popis}</p>}
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span className={`text-xs px-2 py-0.5 rounded border ${PRIORITY[u.priorita]?.farba || ''}`}>
+                        {PRIORITY[u.priorita]?.label || u.priorita}
+                      </span>
+                      <span className="text-xs bg-blue-950 text-blue-300 px-2 py-0.5 rounded">{KATEGORIE[u.kategoria] || u.kategoria}</span>
+                      {u.zakazkaNazov && <span className="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{u.zakazkaNazov}</span>}
+                      {u.tag && <span className="text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{u.tag}</span>}
+                      {u.termin && <span className="text-xs text-gray-400">do {formatDatum(u.termin)}</span>}
+                      {u.zavisi_na_inom && (
+                        <span className="text-xs bg-orange-950 text-orange-300 px-2 py-0.5 rounded">
+                          čaká na: {u.zavislost_popis || 'niekoho iného'}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button onClick={() => zacniEditovat(u)} className="text-gray-600 hover:text-blue-400 flex-shrink-0">
+                    <Pencil size={16} />
+                  </button>
+                  <button onClick={() => handleVymazat(u.id)} className="text-gray-600 hover:text-red-500 flex-shrink-0">
+                    <Trash2 size={16} />
+                  </button>
                 </div>
-                <button onClick={() => handleVymazat(u.id)} className="text-gray-600 hover:text-red-500 flex-shrink-0">
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
