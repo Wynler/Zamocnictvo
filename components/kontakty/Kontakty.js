@@ -192,7 +192,7 @@ export default function Kontakty({ onSpat }) {
                   {d.telefon && (
                     <div className="flex items-center gap-2">
                       <span>{d.telefon}</span>
-                      <CopyButton text={d.telefon} />
+                      <CopyButton text={d.kontaktna_osoba ? `${d.kontaktna_osoba}: ${d.telefon}` : d.telefon} />
                     </div>
                   )}
                   {d.kontaktna_osoba && <div className="text-gray-400">{d.kontaktna_osoba}</div>}
