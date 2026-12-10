@@ -15,10 +15,11 @@ function Odznak({ label, ok }) {
 const NAZVY_ZOZNAMOV = {
   potrebne: 'Absolútne množstvo',
   rezerva: 'Absolútne množstvo + rezerva',
-  objednanie: 'Objednanie'
+  objednanie: 'Objednanie',
+  farba: 'Spojovací materiál - farba'
 };
 
-function BlokZoznamu({ nazov, obsah }) {
+function BlokZoznamu({ nazov, farba, obsah }) {
   const [skopirovane, setSkopirovane] = useState(false);
 
   async function handleKopirovat() {
@@ -34,7 +35,7 @@ function BlokZoznamu({ nazov, obsah }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <p className="text-xs font-semibold text-gray-400 uppercase">{nazov}</p>
+        <p className="text-xs font-semibold text-gray-400 uppercase">{nazov}{farba ? ` (${farba})` : ''}</p>
         <button onClick={handleKopirovat} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
           {skopirovane ? <Check size={13} className="text-green-400" /> : <Copy size={13} />} Kopírovať
         </button>
@@ -128,6 +129,9 @@ export default function SpojovaciMaterialEtapa({ etapaId }) {
               {['potrebne', 'rezerva', 'objednanie'].map(typ => zoznamy[typ] && (
                 <BlokZoznamu key={typ} nazov={NAZVY_ZOZNAMOV[typ]} obsah={zoznamy[typ]} />
               ))}
+              {zoznamy.farba && (
+                <BlokZoznamu nazov={NAZVY_ZOZNAMOV.farba} farba={data.farba_ton} obsah={zoznamy.farba} />
+              )}
             </div>
           ) : (
             <p className="text-sm text-gray-500">Zatiaľ žiadne zoznamy — pošli ich cez chat.</p>
