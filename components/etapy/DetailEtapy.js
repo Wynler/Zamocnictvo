@@ -6,6 +6,8 @@ import RozdelitEtapuModal from '../casti/RozdelitEtapuModal';
 import PrehladCasti from '../casti/PrehladCasti';
 import MaterialEtapy from './MaterialEtapy';
 import PlatneEtapy from './PlatneEtapy';
+import PipelineVyroby from './PipelineVyroby';
+import SpojovaciMaterialEtapa from './SpojovaciMaterialEtapa';
 import { vypocitajVyrobnyPlan, ZINKOVANIE_DNI, FARBA_DNI, PIESKOVANIE_DNI_DEFAULT } from '../../lib/planovanie/vyrobnyPlan';
 import { iso } from '../../lib/planovanie/kalendar';
 
@@ -86,10 +88,17 @@ export default function DetailEtapy({
           </div>
         )}
 
-        {/* SPÄŤ */}
-        <button onClick={onSpat} className="flex items-center gap-2 text-blue-400 hover:text-blue-300 mb-4">
-          <ArrowLeft size={20} /> Späť na zákazku
-        </button>
+        {/* SPÄŤ + BREADCRUMB */}
+        <div className="flex items-center gap-3 mb-4">
+          <button onClick={onSpat} className="flex items-center gap-2 text-blue-400 hover:text-blue-300">
+            <ArrowLeft size={20} /> Späť
+          </button>
+          <span className="text-sm text-gray-500">
+            {aktualnaZakazka?.nazov}
+            {aktualnaEtapa.tag && <> <span className="mx-1">›</span> <span className="bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded text-xs">{aktualnaEtapa.tag}</span></>}
+            <span className="mx-1">›</span> <span className="text-gray-300 font-medium">{aktualnaEtapa.nazov}</span>
+          </span>
+        </div>
 
         {/* INFORMÁCIE O PROJEKTE */}
         <div className="bg-gray-800 rounded-lg shadow p-6 mb-6">
@@ -262,13 +271,7 @@ export default function DetailEtapy({
                     )}
                   </div>
                 </div>
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Spojovací materiál</label>
-                  <textarea value={editovanaEtapa.spojovaciMaterial || ''}
-                    onChange={(e) => setEditovanaEtapa({...editovanaEtapa, spojovaciMaterial: e.target.value})}
-                    rows={2} className="w-full px-4 py-2 border border-gray-600 rounded-lg"
-                    placeholder="napr. Kotviť na závitovú tyč M8x100, celkom 286 ks. Klobučikové matky M8 + podložky vo farbe." />
-                </div>
+                <p className="text-xs text-gray-500 mt-3">Spojovací materiál sa upravuje nižšie, v samostatnej zbaliteľnej sekcii.</p>
               </div>
 
               {/* MONTÁŽ */}
@@ -477,12 +480,6 @@ export default function DetailEtapy({
                   <span className="ml-2 font-medium">áno</span>
                 </div>
               )}
-              {aktualnaEtapa.spojovaciMaterial && (
-                <div className="md:col-span-2">
-                  <span className="text-gray-300">Spojovací materiál:</span>
-                  <span className="ml-2 font-medium">{aktualnaEtapa.spojovaciMaterial}</span>
-                </div>
-              )}
               {aktualnaEtapa.popis && (
                 <div className="md:col-span-2">
                   <span className="text-gray-300">Popis:</span>
@@ -491,6 +488,12 @@ export default function DetailEtapy({
               )}
             </div>
           )}
+
+          {/* PRIEBEH (VÝROBA -> ZINKOVŇA -> LAKOVŇA -> MONTÁŽ) */}
+          {!editujemEtapu && <PipelineVyroby etapaId={aktualnaEtapa.id} />}
+
+          {/* SPOJOVACÍ MATERIÁL (zbaliteľné) */}
+          {!editujemEtapu && <SpojovaciMaterialEtapa etapaId={aktualnaEtapa.id} />}
 
           {/* MATERIÁL NA OBJEDNANIE */}
           {!editujemEtapu && <MaterialEtapy etapaId={aktualnaEtapa.id} />}
