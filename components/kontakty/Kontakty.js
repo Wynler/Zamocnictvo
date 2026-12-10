@@ -1,9 +1,37 @@
 'use client'
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, Trash2, Edit, Phone, Mail, MapPin } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Edit, Copy, Check } from 'lucide-react';
 import { nacitajDodavatelov, pridajDodavatela, aktualizujDodavatela, vymazDodavatela } from '../../lib/api/dodavatelia';
 
+const KATEGORIE = {
+  nakup_ocel: 'Nákup – oceľ',
+  nakup_spojovaci: 'Nákup – spojovací materiál',
+  nakup_spotrebny: 'Nákup – spotrebný materiál',
+  preprava_hr: 'Preprava – hydraulická ruka',
+  preprava: 'Preprava',
+  uprava_vyrobkov: 'Úprava výrobkov'
+};
+
 const PRAZDNY = { nazov: '', kategoria: '', kontaktnaOsoba: '', telefon: '', email: '', adresa: '', poznamka: '' };
+
+function CopyButton({ text }) {
+  const [copied, setCopied] = useState(false);
+  async function handleCopy(e) {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1200);
+    } catch (err) {
+      alert('Chyba pri kopírovaní: ' + err.message);
+    }
+  }
+  return (
+    <button onClick={handleCopy} className="text-gray-500 hover:text-blue-400 flex-shrink-0" title="Kopírovať">
+      {copied ? <Check size={13} className="text-green-400" /> : <Copy size={13} />}
+    </button>
+  );
+}
 
 export default function Kontakty({ onSpat }) {
   const [dodavatelia, setDodavatelia] = useState([]);
@@ -11,6 +39,7 @@ export default function Kontakty({ onSpat }) {
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [form, setForm] = useState(PRAZDNY);
+  const [filterKategoria, setFilterKategoria] = useState('vsetky');
 
   useEffect(() => { nacitaj(); }, []);
 
@@ -64,6 +93,8 @@ export default function Kontakty({ onSpat }) {
     }
   }
 
+  const zobrazeni = filterKategoria === 'vsetky' ? dodavatelia : dodavatelia.filter(d => d.kategoria === filterKategoria);
+
   return (
     <div className="min-h-screen bg-gray-900 p-6">
       <div className="max-w-3xl mx-auto">
@@ -79,6 +110,20 @@ export default function Kontakty({ onSpat }) {
           </button>
         </div>
 
+        {/* FILTER PODĽA KATEGÓRIE */}
+        <div className="flex flex-wrap gap-2 mb-4">
+          <button onClick={() => setFilterKategoria('vsetky')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium ${filterKategoria === 'vsetky' ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 text-gray-300 border border-gray-600'}`}>
+            Všetky
+          </button>
+          {Object.entries(KATEGORIE).map(([k, label]) => (
+            <button key={k} onClick={() => setFilterKategoria(k)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium ${filterKategoria === k ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 text-gray-300 border border-gray-600'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+
         {showForm && (
           <div className="bg-gray-800 rounded-lg shadow p-4 mb-6">
             <p className="text-sm font-semibold text-gray-300 mb-3">{editId ? 'Upraviť kontakt' : 'Nový kontakt'}</p>
@@ -86,9 +131,11 @@ export default function Kontakty({ onSpat }) {
               <input type="text" placeholder="Názov *" value={form.nazov}
                 onChange={e => setForm({ ...form, nazov: e.target.value })}
                 className="px-3 py-2 border border-gray-600 rounded-lg text-sm md:col-span-2" />
-              <input type="text" placeholder="Kategória (napr. zinkovanie, farba, doprava)" value={form.kategoria}
-                onChange={e => setForm({ ...form, kategoria: e.target.value })}
-                className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
+              <select value={form.kategoria} onChange={e => setForm({ ...form, kategoria: e.target.value })}
+                className="px-3 py-2 border border-gray-600 rounded-lg text-sm">
+                <option value="">Kategória...</option>
+                {Object.entries(KATEGORIE).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+              </select>
               <input type="text" placeholder="Kontaktná osoba" value={form.kontaktnaOsoba}
                 onChange={e => setForm({ ...form, kontaktnaOsoba: e.target.value })}
                 className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
@@ -98,7 +145,7 @@ export default function Kontakty({ onSpat }) {
               <input type="email" placeholder="Email" value={form.email}
                 onChange={e => setForm({ ...form, email: e.target.value })}
                 className="px-3 py-2 border border-gray-600 rounded-lg text-sm" />
-              <input type="text" placeholder="Adresa" value={form.adresa}
+              <textarea placeholder={"Adresa (napr.\nCoburgova 76\n917 02 Trnava\nSlovensko)"} value={form.adresa} rows={3}
                 onChange={e => setForm({ ...form, adresa: e.target.value })}
                 className="px-3 py-2 border border-gray-600 rounded-lg text-sm md:col-span-2" />
               <textarea placeholder="Poznámka" value={form.poznamka} rows={2}
@@ -114,27 +161,49 @@ export default function Kontakty({ onSpat }) {
 
         {loading ? (
           <p className="text-center text-gray-500 py-12">Načítavam...</p>
-        ) : dodavatelia.length === 0 ? (
-          <p className="text-center text-gray-500 py-12">Žiadne kontakty zatiaľ.</p>
+        ) : zobrazeni.length === 0 ? (
+          <p className="text-center text-gray-500 py-12">Žiadne kontakty v tejto kategórii.</p>
         ) : (
-          <div className="space-y-2">
-            {dodavatelia.map(d => (
-              <div key={d.id} className="bg-gray-800 rounded-lg shadow-sm border p-3 flex items-start gap-3">
-                <div className="flex-1 min-w-0">
+          <div className="space-y-3">
+            {zobrazeni.map(d => (
+              <div key={d.id} className="bg-gray-800 rounded-lg shadow-sm border border-gray-700 p-4">
+                <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-gray-100">{d.nazov}</p>
-                    {d.kategoria && <span className="text-xs bg-blue-950 text-blue-300 px-2 py-0.5 rounded">{d.kategoria}</span>}
+                    {d.kategoria && (
+                      <span className="text-xs bg-blue-950 text-blue-300 px-2 py-0.5 rounded">
+                        {KATEGORIE[d.kategoria] || d.kategoria}
+                      </span>
+                    )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs text-gray-400">
-                    {d.kontaktna_osoba && <span>{d.kontaktna_osoba}</span>}
-                    {d.telefon && <span className="flex items-center gap-1"><Phone size={12} />{d.telefon}</span>}
-                    {d.email && <span className="flex items-center gap-1"><Mail size={12} />{d.email}</span>}
-                    {d.adresa && <span className="flex items-center gap-1"><MapPin size={12} />{d.adresa}</span>}
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <button onClick={() => zacniEditovat(d)} className="text-gray-500 hover:text-blue-400"><Edit size={15} /></button>
+                    <button onClick={() => handleVymazat(d.id)} className="text-gray-500 hover:text-red-500"><Trash2 size={15} /></button>
                   </div>
-                  {d.poznamka && <p className="text-xs text-gray-500 mt-1">{d.poznamka}</p>}
                 </div>
-                <button onClick={() => zacniEditovat(d)} className="text-gray-600 hover:text-blue-400 flex-shrink-0"><Edit size={16} /></button>
-                <button onClick={() => handleVymazat(d.id)} className="text-gray-600 hover:text-red-500 flex-shrink-0"><Trash2 size={16} /></button>
+
+                <div className="space-y-1 text-sm text-gray-300">
+                  {d.email && (
+                    <div className="flex items-center gap-2">
+                      <span>{d.email}</span>
+                      <CopyButton text={d.email} />
+                    </div>
+                  )}
+                  {d.telefon && (
+                    <div className="flex items-center gap-2">
+                      <span>{d.telefon}</span>
+                      <CopyButton text={d.telefon} />
+                    </div>
+                  )}
+                  {d.kontaktna_osoba && <div className="text-gray-400">{d.kontaktna_osoba}</div>}
+                  {d.adresa && (
+                    <div className="flex items-start gap-2 pt-1">
+                      <span className="whitespace-pre-wrap">{d.adresa}</span>
+                      <CopyButton text={d.adresa} />
+                    </div>
+                  )}
+                  {d.poznamka && <p className="text-xs text-gray-500 pt-1">{d.poznamka}</p>}
+                </div>
               </div>
             ))}
           </div>
