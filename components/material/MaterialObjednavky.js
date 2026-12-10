@@ -125,11 +125,11 @@ export default function MaterialObjednavky({ onSpat }) {
 
             <div className="flex gap-2 mb-4">
               <button onClick={() => setFilterStav('otvorene')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filterStav === 'otvorene' ? 'bg-gray-800 text-white' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filterStav === 'otvorene' ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
                 Len otvorené
               </button>
               <button onClick={() => setFilterStav('vsetky')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filterStav === 'vsetky' ? 'bg-gray-800 text-white' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filterStav === 'vsetky' ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
                 Všetko (vrát. dodaných)
               </button>
             </div>

@@ -268,7 +268,7 @@ export default function Timeline({ onSpat }) {
             { k: 'kapacita', l: 'Kapacita (detail)' }
           ].map(({ k, l }) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === k ? 'bg-gray-800 text-white' : 'bg-gray-800 border border-gray-600 text-gray-300 hover:bg-gray-700'}`}>
+              className={`px-4 py-2 rounded-lg text-sm font-medium ${tab === k ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 border border-gray-600 text-gray-300 hover:bg-gray-700'}`}>
               {l}
             </button>
           ))}

@@ -20,7 +20,7 @@ export default function PlatneObjednavky({ onSpat }) {
   const [platne, setPlatne] = useState([]);
   const [stavySkladu, setStavySkladu] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('otvorene'); // 'otvorene' | 'vsetky'
+  const [filter, setFilter] = useState('vsetky'); // 'otvorene' | 'vsetky'
 
   useEffect(() => { nacitaj(); }, []);
 
@@ -157,15 +157,20 @@ export default function PlatneObjednavky({ onSpat }) {
               </div>
             )}
 
-            <div className="flex gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-4 flex-wrap">
+              <button onClick={() => setFilter('vsetky')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filter === 'vsetky' ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
+                Všetko
+              </button>
               <button onClick={() => setFilter('otvorene')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filter === 'otvorene' ? 'bg-gray-800 text-white' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filter === 'otvorene' ? 'bg-gray-100 text-gray-900' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
                 Len otvorené
               </button>
-              <button onClick={() => setFilter('vsetky')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium ${filter === 'vsetky' ? 'bg-gray-800 text-white' : 'bg-gray-800 border border-gray-600 text-gray-300'}`}>
-                Všetko (vrát. hotových)
-              </button>
+              <span className="text-xs text-gray-400 ml-2">
+                <span className="text-green-400 font-medium">✓ {platne.filter(p => p.spravene).length} spravené</span>
+                {' · '}
+                <span className="text-orange-400 font-medium">{platne.filter(p => !p.spravene).length} čaká</span>
+              </span>
             </div>
 
             {Object.keys(zoskupene).length === 0 ? (
