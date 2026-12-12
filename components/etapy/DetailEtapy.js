@@ -6,7 +6,7 @@ import RozdelitEtapuModal from '../casti/RozdelitEtapuModal';
 import PrehladCasti from '../casti/PrehladCasti';
 import MaterialEtapy from './MaterialEtapy';
 import PlatneEtapy from './PlatneEtapy';
-import PipelineVyroby from './PipelineVyroby';
+import KrokyZakazky from './KrokyZakazky';
 import SpojovaciMaterialEtapa from './SpojovaciMaterialEtapa';
 import { vypocitajVyrobnyPlan, ZINKOVANIE_DNI, FARBA_DNI, PIESKOVANIE_DNI_DEFAULT } from '../../lib/planovanie/vyrobnyPlan';
 import { iso } from '../../lib/planovanie/kalendar';
@@ -490,7 +490,7 @@ export default function DetailEtapy({
           )}
 
           {/* PRIEBEH (VÝROBA -> ZINKOVŇA -> LAKOVŇA -> MONTÁŽ) */}
-          {!editujemEtapu && <PipelineVyroby etapaId={aktualnaEtapa.id} />}
+          {!editujemEtapu && <KrokyZakazky etapaId={aktualnaEtapa.id} />}
 
           {/* SPOJOVACÍ MATERIÁL (zbaliteľné) */}
           {!editujemEtapu && <SpojovaciMaterialEtapa etapaId={aktualnaEtapa.id} />}
