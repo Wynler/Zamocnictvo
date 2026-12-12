@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronDown, ChevronRight, Check, Copy } from 'lucide-react';
 import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
-import { nacitajZoznamyEtapy } from '../../lib/api/spojovaciZoznamy';
+import { nacitajZoznamyEtapy, ulozOznaceneLakovanie } from '../../lib/api/spojovaciZoznamy';
 
 function Odznak({ label, ok }) {
   return (
@@ -45,6 +45,69 @@ function BlokZoznamu({ nazov, farba, obsah }) {
   );
 }
 
+function BlokPotrebneSVyberom({ etapaId, obsah, pociatocneOznacene, onUlozene }) {
+  const riadky = obsah.split('\n').map(r => r.trim()).filter(Boolean);
+  const [oznacene, setOznacene] = useState(new Set(pociatocneOznacene));
+  const [ukladam, setUkladam] = useState(false);
+  const [skopirovane, setSkopirovane] = useState(false);
+
+  function toggle(riadok) {
+    setOznacene(prev => {
+      const next = new Set(prev);
+      if (next.has(riadok)) next.delete(riadok); else next.add(riadok);
+      return next;
+    });
+  }
+
+  async function handleUlozit() {
+    setUkladam(true);
+    try {
+      const vybrane = riadky.filter(r => oznacene.has(r));
+      await ulozOznaceneLakovanie(etapaId, vybrane);
+      await onUlozene();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    } finally {
+      setUkladam(false);
+    }
+  }
+
+  async function handleKopirovat() {
+    try {
+      await navigator.clipboard.writeText(obsah);
+      setSkopirovane(true);
+      setTimeout(() => setSkopirovane(false), 1200);
+    } catch (err) {
+      alert('Chyba pri kopírovaní: ' + err.message);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <p className="text-xs font-semibold text-gray-400 uppercase">{NAZVY_ZOZNAMOV.potrebne}</p>
+        <button onClick={handleKopirovat} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
+          {skopirovane ? <Check size={13} className="text-green-400" /> : <Copy size={13} />} Kopírovať
+        </button>
+      </div>
+      <div className="bg-gray-800 rounded-lg p-3 space-y-1.5">
+        {riadky.map((riadok, i) => (
+          <label key={i} className="flex items-center gap-2 text-sm text-gray-200 cursor-pointer">
+            <input type="checkbox" checked={oznacene.has(riadok)} onChange={() => toggle(riadok)} />
+            {riadok}
+          </label>
+        ))}
+        <div className="pt-2">
+          <button onClick={handleUlozit} disabled={ukladam}
+            className="bg-blue-600 text-white px-3 py-1.5 rounded text-xs hover:bg-blue-700 disabled:opacity-50">
+            {ukladam ? 'Ukladám...' : 'Uložiť výber (čo treba lakovať)'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function SpojovaciMaterialEtapa({ etapaId }) {
   const [data, setData] = useState(null);
   const [zoznamy, setZoznamy] = useState({});
@@ -78,6 +141,8 @@ export default function SpojovaciMaterialEtapa({ etapaId }) {
   if (loading || !data) return null;
 
   const maZoznamy = Object.keys(zoznamy).length > 0;
+  let pociatocneOznacene = [];
+  try { pociatocneOznacene = zoznamy.farba_vyber ? JSON.parse(zoznamy.farba_vyber) : []; } catch { pociatocneOznacene = []; }
 
   return (
     <div className="mt-4 pt-4 border-t">
@@ -126,7 +191,15 @@ export default function SpojovaciMaterialEtapa({ etapaId }) {
 
           {maZoznamy ? (
             <div className="space-y-4">
-              {['potrebne', 'rezerva', 'objednanie'].map(typ => zoznamy[typ] && (
+              {zoznamy.potrebne && (
+                <BlokPotrebneSVyberom
+                  etapaId={etapaId}
+                  obsah={zoznamy.potrebne}
+                  pociatocneOznacene={pociatocneOznacene}
+                  onUlozene={nacitaj}
+                />
+              )}
+              {['rezerva', 'objednanie'].map(typ => zoznamy[typ] && (
                 <BlokZoznamu key={typ} nazov={NAZVY_ZOZNAMOV[typ]} obsah={zoznamy[typ]} />
               ))}
               {zoznamy.farba && (
