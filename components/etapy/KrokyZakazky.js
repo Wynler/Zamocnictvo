@@ -20,6 +20,14 @@ function fmtKratko(d) {
   const x = new Date(d);
   return `${x.getDate()}.${x.getMonth() + 1}.`;
 }
+const DNI_NAZVY = ['Ne', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So'];
+function dennyNazov(d) {
+  return DNI_NAZVY[d.getDay()];
+}
+function jeVikend(d) {
+  const den = d.getDay();
+  return den === 0 || den === 6;
+}
 function dniMedzi(od, don) {
   if (!od || !don) return null;
   return Math.round((new Date(don) - new Date(od)) / DAY);
@@ -52,13 +60,18 @@ function KalendarPriebehu({ kroky }) {
         <div className="flex border-b border-gray-700 pb-1 mb-2">
           {dni.map((d, i) => (
             <div key={i} style={{ width: `${100 / pocetDni}%` }}
-              className={`text-center text-[10px] ${iso(d) === dnesIso ? 'text-red-400 font-bold' : 'text-gray-500'}`}>
-              {fmtKratko(d)}
+              className={`text-center leading-tight ${iso(d) === dnesIso ? 'text-red-400 font-bold' : jeVikend(d) ? 'text-amber-400' : 'text-gray-500'}`}>
+              <div className="text-[9px]">{dennyNazov(d)}</div>
+              <div className="text-[10px]">{fmtKratko(d)}</div>
             </div>
           ))}
         </div>
         {/* riadky krokov */}
         <div className="space-y-1.5 relative">
+          {dni.map((d, i) => jeVikend(d) && (
+            <div key={`vikend-${i}`} className="absolute top-0 bottom-0 bg-amber-900/20"
+              style={{ left: `${(i / pocetDni) * 100}%`, width: `${100 / pocetDni}%` }} />
+          ))}
           {dni.map((d, i) => iso(d) === dnesIso && (
             <div key={i} className="absolute top-0 bottom-0 w-px bg-red-500"
               style={{ left: `${(i / pocetDni) * 100}%` }} />
