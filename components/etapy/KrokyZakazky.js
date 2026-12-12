@@ -2,7 +2,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok } from '../../lib/api/kroky';
-import { nacitajDodavatelovNaVyber } from '../../lib/api/materialObjednavky';
+import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
+import { nacitajKrokyEtapy } from '../../lib/api/etapyKroky';
+import { nacitajPlatneEtapy } from '../../lib/api/platne';
+import { nacitajZoznamyEtapy } from '../../lib/api/spojovaciZoznamy';
+import { nacitajProgresEtapy } from '../../lib/api/progres';
 
 const PREDVOLENE_NAZVY = ['Výroba', 'Zinkovňa', 'Lakovňa', 'Montáž', 'Doprava', 'Iné'];
 const PRAZDNY = { nazov: 'Výroba', dodavatelId: '', pocetLudi: '', planovanyOd: '', planovanyDo: '', stav: 'planovane' };
@@ -82,9 +86,55 @@ function KalendarPriebehu({ kroky }) {
   );
 }
 
+function RiadokSuhrn({ label, value }) {
+  return (
+    <span className="text-xs text-gray-400">{label}: <span className="text-gray-200 font-medium">{value}</span></span>
+  );
+}
+
+function SuhrnVyroba({ etapa, material, platne, progres }) {
+  if (!etapa) return null;
+  const stavyMat = material.reduce((acc, m) => { acc[m.stav] = (acc[m.stav] || 0) + 1; return acc; }, {});
+  const spraveneP = platne.filter(p => p.spravene).length;
+  return (
+    <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
+      <span className={`text-xs px-2 py-0.5 rounded ${etapa.vtd_schvalena ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
+        VTD {etapa.vtd_schvalena ? `schválená ${formatDatum(etapa.vtd_datum)}` : 'neschválená'}
+      </span>
+      {material.length > 0 && (
+        <RiadokSuhrn label="Materiál" value={Object.entries(stavyMat).map(([s, n]) => `${s}: ${n}`).join(', ')} />
+      )}
+      {platne.length > 0 && (
+        <RiadokSuhrn label="Platne" value={`${spraveneP}/${platne.length} hotové`} />
+      )}
+      <RiadokSuhrn label="Progres výroby" value={`${progres}%`} />
+    </div>
+  );
+}
+
+function SuhrnMontaz({ etapa, spojovaci }) {
+  if (!etapa) return null;
+  const potrebne = spojovaci.potrebne;
+  const riadkov = potrebne ? potrebne.split('\n').filter(Boolean).length : 0;
+  return (
+    <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
+      <span className={`text-xs px-2 py-0.5 rounded ${etapa.montazne_vykresy_pripravene ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
+        Montážne výkresy {etapa.montazne_vykresy_pripravene ? 'pripravené' : 'nepripravené'}
+      </span>
+      {riadkov > 0 && <RiadokSuhrn label="Spojovací materiál" value={`${riadkov} položiek v zozname`} />}
+      {spojovaci.objednanie && <RiadokSuhrn label="Objednanie SM" value="zadané" />}
+    </div>
+  );
+}
+
 export default function KrokyZakazky({ etapaId }) {
   const [kroky, setKroky] = useState([]);
   const [dodavatelia, setDodavatelia] = useState([]);
+  const [etapaDetail, setEtapaDetail] = useState(null);
+  const [material, setMaterial] = useState([]);
+  const [platne, setPlatne] = useState([]);
+  const [spojovaci, setSpojovaci] = useState({});
+  const [progres, setProgres] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [novy, setNovy] = useState(PRAZDNY);
@@ -94,9 +144,22 @@ export default function KrokyZakazky({ etapaId }) {
   async function nacitaj() {
     setLoading(true);
     try {
-      const [k, d] = await Promise.all([nacitajKroky(etapaId), nacitajDodavatelovNaVyber()]);
+      const [k, d, etapa, mat, plt, spj, prog] = await Promise.all([
+        nacitajKroky(etapaId),
+        nacitajDodavatelovNaVyber(),
+        nacitajKrokyEtapy(etapaId),
+        nacitajMaterialEtapy(etapaId),
+        nacitajPlatneEtapy(etapaId),
+        nacitajZoznamyEtapy(etapaId),
+        nacitajProgresEtapy(etapaId)
+      ]);
       setKroky(k);
       setDodavatelia(d);
+      setEtapaDetail(etapa);
+      setMaterial(mat);
+      setPlatne(plt);
+      setSpojovaci(spj);
+      setProgres(prog);
     } catch (err) {
       alert('Chyba: ' + err.message);
     } finally {
@@ -220,6 +283,13 @@ export default function KrokyZakazky({ etapaId }) {
                   </button>
 
                   {k.poznamka && <p className="text-xs text-gray-500 w-full">{k.poznamka}</p>}
+
+                  {/^v[ýy]roba$/i.test(k.nazov) && (
+                    <SuhrnVyroba etapa={etapaDetail} material={material} platne={platne} progres={progres} />
+                  )}
+                  {/^mont[áa][žz]$/i.test(k.nazov) && (
+                    <SuhrnMontaz etapa={etapaDetail} spojovaci={spojovaci} />
+                  )}
                 </div>
               );
             })}
