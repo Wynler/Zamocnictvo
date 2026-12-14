@@ -168,13 +168,59 @@ const STAVY_MATERIALU = {
   dodany: { label: 'Dodaný', farba: 'bg-green-900 text-green-300' }
 };
 
+function stavPlatne(p) {
+  if (!p.zadane_datum) return 'nezadane';
+  if (!p.spravene) return 'zadane';
+  return 'pripravene';
+}
+
+const STAVY_PLATNE = {
+  nezadane: { label: 'Nezadané', farba: 'bg-gray-700 text-gray-300' },
+  zadane: { label: 'Zadané', farba: 'bg-blue-900 text-blue-300' },
+  pripravene: { label: 'Pripravené', farba: 'bg-green-900 text-green-300' }
+};
+
+function PlatneSuhrn({ platne }) {
+  const [rozbalene, setRozbalene] = useState(false);
+  if (platne.length === 0) return null;
+  const pocty = platne.reduce((acc, p) => {
+    const s = stavPlatne(p);
+    acc[s] = (acc[s] || 0) + 1;
+    return acc;
+  }, {});
+  return (
+    <span className="flex items-center gap-1.5 flex-wrap">
+      <button onClick={() => setRozbalene(v => !v)} className="text-xs text-gray-400 hover:text-gray-200">
+        Platne {rozbalene ? '▾' : '▸'}:
+      </button>
+      {Object.entries(pocty).map(([s, n]) => (
+        <span key={s} className={`text-xs px-1.5 py-0.5 rounded ${STAVY_PLATNE[s].farba}`}>
+          {STAVY_PLATNE[s].label}: {n}
+        </span>
+      ))}
+      {rozbalene && (
+        <div className="w-full flex flex-col gap-1 mt-1">
+          {platne.map(p => (
+            <div key={p.id} className="flex items-center gap-2 text-xs">
+              <span className={`px-1.5 py-0.5 rounded ${STAVY_PLATNE[stavPlatne(p)].farba}`}>
+                {STAVY_PLATNE[stavPlatne(p)].label}
+              </span>
+              <span className="text-gray-300">{p.popis}</span>
+              <span className="text-gray-500">{p.pocet_ks}ks</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+}
+
 function SuhrnVyroba({ etapa, material, platne, progres }) {
   if (!etapa) return null;
   const stavyMat = material.reduce((acc, m) => { acc[m.stav] = (acc[m.stav] || 0) + 1; return acc; }, {});
   const najblizsiTermin = material
     .filter(m => m.stav === 'objednany' && m.termin_dodania)
     .sort((a, b) => new Date(a.termin_dodania) - new Date(b.termin_dodania))[0]?.termin_dodania;
-  const spraveneP = platne.filter(p => p.spravene).length;
   return (
     <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
       <span className={`text-xs px-2 py-0.5 rounded ${etapa.vtd_schvalena ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
@@ -193,9 +239,7 @@ function SuhrnVyroba({ etapa, material, platne, progres }) {
           )}
         </span>
       )}
-      {platne.length > 0 && (
-        <RiadokSuhrn label="Platne" value={`${spraveneP}/${platne.length} hotové`} />
-      )}
+      <PlatneSuhrn platne={platne} />
       <RiadokSuhrn label="Progres výroby" value={`${progres}%`} />
     </div>
   );
