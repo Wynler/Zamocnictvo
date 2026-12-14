@@ -175,13 +175,12 @@ function stavPlatne(p) {
 }
 
 const STAVY_PLATNE = {
-  nezadane: { label: 'Nezadané', farba: 'bg-gray-700 text-gray-300' },
+  nezadane: { label: 'Nezadané', farba: 'bg-red-900 text-red-300' },
   zadane: { label: 'Zadané', farba: 'bg-blue-900 text-blue-300' },
   pripravene: { label: 'Pripravené', farba: 'bg-green-900 text-green-300' }
 };
 
 function PlatneSuhrn({ platne }) {
-  const [rozbalene, setRozbalene] = useState(false);
   if (platne.length === 0) return null;
   const pocty = platne.reduce((acc, p) => {
     const s = stavPlatne(p);
@@ -190,27 +189,12 @@ function PlatneSuhrn({ platne }) {
   }, {});
   return (
     <span className="flex items-center gap-1.5 flex-wrap">
-      <button onClick={() => setRozbalene(v => !v)} className="text-xs text-gray-400 hover:text-gray-200">
-        Platne {rozbalene ? '▾' : '▸'}:
-      </button>
+      <span className="text-xs text-gray-400">Platne:</span>
       {Object.entries(pocty).map(([s, n]) => (
         <span key={s} className={`text-xs px-1.5 py-0.5 rounded ${STAVY_PLATNE[s].farba}`}>
           {STAVY_PLATNE[s].label}: {n}
         </span>
       ))}
-      {rozbalene && (
-        <div className="w-full flex flex-col gap-1 mt-1">
-          {platne.map(p => (
-            <div key={p.id} className="flex items-center gap-2 text-xs">
-              <span className={`px-1.5 py-0.5 rounded ${STAVY_PLATNE[stavPlatne(p)].farba}`}>
-                {STAVY_PLATNE[stavPlatne(p)].label}
-              </span>
-              <span className="text-gray-300">{p.popis}</span>
-              <span className="text-gray-500">{p.pocet_ks}ks</span>
-            </div>
-          ))}
-        </div>
-      )}
     </span>
   );
 }

@@ -10,11 +10,41 @@ function formatDatum(d) {
   return new Date(d).toLocaleDateString('sk-SK');
 }
 
+function stavPlatne(p) {
+  if (!p.zadane_datum) return 'nezadane';
+  if (!p.spravene) return 'zadane';
+  return 'pripravene';
+}
+
+const STAVY_PLATNE = {
+  nezadane: { label: 'Nezadané', farba: 'bg-red-900 text-red-300' },
+  zadane: { label: 'Zadané', farba: 'bg-blue-900 text-blue-300' },
+  pripravene: { label: 'Pripravené', farba: 'bg-green-900 text-green-300' }
+};
+
+function SuhrnStavov({ platne }) {
+  const pocty = platne.reduce((acc, p) => {
+    const s = stavPlatne(p);
+    acc[s] = (acc[s] || 0) + 1;
+    return acc;
+  }, {});
+  return (
+    <span className="flex items-center gap-1.5 flex-wrap">
+      {Object.entries(pocty).map(([s, n]) => (
+        <span key={s} className={`text-xs px-1.5 py-0.5 rounded ${STAVY_PLATNE[s].farba}`}>
+          {STAVY_PLATNE[s].label}: {n}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export default function PlatneEtapy({ etapaId }) {
   const [platne, setPlatne] = useState([]);
   const [loading, setLoading] = useState(true);
   const [novy, setNovy] = useState(PRAZDNY);
   const [showForm, setShowForm] = useState(false);
+  const [rozbalene, setRozbalene] = useState(false);
 
   useEffect(() => { nacitaj(); }, [etapaId]);
 
@@ -76,8 +106,11 @@ export default function PlatneEtapy({ etapaId }) {
 
   return (
     <div className="mt-4 pt-4 border-t">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase">Platne</h3>
+      <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+        <button onClick={() => setRozbalene(v => !v)} className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-400 uppercase">Platne {rozbalene ? '▾' : '▸'}</h3>
+          <SuhrnStavov platne={platne} />
+        </button>
         <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
           <Plus size={14} /> Pridať platňu
         </button>
@@ -107,7 +140,7 @@ export default function PlatneEtapy({ etapaId }) {
         </div>
       )}
 
-      {platne.length > 0 && (
+      {rozbalene && platne.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
