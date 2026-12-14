@@ -36,8 +36,64 @@ function iso(d) {
   return d.toISOString().slice(0, 10);
 }
 
+function kategoriaKroku(nazov) {
+  if (/doprava/i.test(nazov)) return 'doprava';
+  if (/lakov|zinkov/i.test(nazov)) return 'dodavatel';
+  if (/mont[áa][žz]/i.test(nazov)) return 'montaz';
+  return 'vyroba';
+}
+
+const STAVY_PODLA_KATEGORIE = {
+  vyroba: [
+    { key: 'planovane', label: 'Plán' },
+    { key: 'v_procese', label: 'V procese' },
+    { key: 'hotovo', label: 'Ukončené' }
+  ],
+  doprava: [
+    { key: 'nezadane', label: 'Nezadané' },
+    { key: 'objednane', label: 'Objednané' },
+    { key: 'hotovo', label: 'Hotovo' }
+  ],
+  dodavatel: [
+    { key: 'nezadane', label: 'Nezadané' },
+    { key: 'objednane', label: 'Objednané' },
+    { key: 'v_procese', label: 'V procese' },
+    { key: 'pripravene', label: 'Pripravené na odber' }
+  ],
+  montaz: [
+    { key: 'nezadane', label: 'Nezadané' },
+    { key: 'pripravene', label: 'Pripravené' },
+    { key: 'v_procese', label: 'V procese' },
+    { key: 'hotovo', label: 'Ukončené' }
+  ]
+};
+
+const FARBA_STAVU = {
+  planovane: 'bg-gray-700 text-gray-400',
+  nezadane: 'bg-gray-700 text-gray-400',
+  v_procese: 'bg-blue-900 text-blue-300',
+  objednane: 'bg-blue-800 text-blue-200',
+  pripravene: 'bg-teal-900 text-teal-300',
+  hotovo: 'bg-green-900 text-green-300'
+};
+
+function StavTlacidlo({ krok, onZmena }) {
+  const kategoria = kategoriaKroku(krok.nazov);
+  const zoznam = STAVY_PODLA_KATEGORIE[kategoria];
+  const aktualnyIdx = Math.max(0, zoznam.findIndex(s => s.key === krok.stav));
+  const aktualny = zoznam[aktualnyIdx];
+  return (
+    <button
+      onClick={() => onZmena(krok.id, zoznam[(aktualnyIdx + 1) % zoznam.length].key)}
+      className={`text-xs font-medium px-2 py-0.5 rounded ${FARBA_STAVU[aktualny.key] || FARBA_STAVU.nezadane}`}
+    >
+      {aktualny.label}
+    </button>
+  );
+}
+
 function KalendarPriebehu({ kroky }) {
-  const sDatumom = kroky.filter(k => k.planovany_od);
+  const sDatumom = kroky.filter(k => k.planovany_od && kategoriaKroku(k.nazov) !== 'doprava');
   if (sDatumom.length === 0) return null;
 
   const vsetkyDatumy = sDatumom.flatMap(k => [k.planovany_od, k.planovany_do].filter(Boolean));
@@ -212,9 +268,9 @@ export default function KrokyZakazky({ etapaId }) {
     }
   }
 
-  async function handleZmenaZadane(id, hodnota) {
+  async function handleZmenaStavu(id, novyStav) {
     try {
-      await aktualizujKrok(id, { zadane: hodnota });
+      await aktualizujKrok(id, { stav: novyStav });
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
@@ -284,10 +340,7 @@ export default function KrokyZakazky({ etapaId }) {
               return (
                 <div key={k.id} className="bg-gray-900 rounded-lg p-3 flex flex-wrap items-center gap-3">
                   <span className="font-medium text-gray-100">{k.nazov}</span>
-                  <button onClick={() => handleZmenaZadane(k.id, !k.zadane)}
-                    className={`text-xs font-medium px-2 py-0.5 rounded ${k.zadane ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
-                    {k.zadane ? '✓ Zadané/Objednané' : 'Nezadané'}
-                  </button>
+                  <StavTlacidlo krok={k} onZmena={handleZmenaStavu} />
 
                   <span className="text-xs text-gray-400">
                     {k.dodavatelNazov ? `Dodávateľ: ${k.dodavatelNazov}` : 'My'}
@@ -302,6 +355,12 @@ export default function KrokyZakazky({ etapaId }) {
                   {pocetDni !== null && (
                     <span className="text-xs text-gray-500">
                       ({pocetDni} {pocetDni === 1 ? 'deň' : pocetDni < 5 ? 'dni' : 'dní'} do ďalšieho kroku)
+                    </span>
+                  )}
+
+                  {kategoriaKroku(k.nazov) === 'dodavatel' && ['objednane', 'v_procese'].includes(k.stav) && k.planovany_do && (
+                    <span className="text-xs text-gray-500">
+                      očakávané ukončenie: <span className="text-gray-300">{formatDatum(k.planovany_do)}</span>
                     </span>
                   )}
 
