@@ -105,9 +105,19 @@ function RiadokSuhrn({ label, value }) {
   );
 }
 
+const STAVY_MATERIALU = {
+  chyba: { label: 'Chýba', farba: 'bg-red-900 text-red-300' },
+  dopyt: { label: 'Dopyt', farba: 'bg-yellow-900 text-yellow-300' },
+  objednany: { label: 'Objednaný', farba: 'bg-blue-900 text-blue-300' },
+  dodany: { label: 'Dodaný', farba: 'bg-green-900 text-green-300' }
+};
+
 function SuhrnVyroba({ etapa, material, platne, progres }) {
   if (!etapa) return null;
   const stavyMat = material.reduce((acc, m) => { acc[m.stav] = (acc[m.stav] || 0) + 1; return acc; }, {});
+  const najblizsiTermin = material
+    .filter(m => m.stav === 'objednany' && m.termin_dodania)
+    .sort((a, b) => new Date(a.termin_dodania) - new Date(b.termin_dodania))[0]?.termin_dodania;
   const spraveneP = platne.filter(p => p.spravene).length;
   return (
     <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
@@ -115,7 +125,17 @@ function SuhrnVyroba({ etapa, material, platne, progres }) {
         VTD {etapa.vtd_schvalena ? `schválená ${formatDatum(etapa.vtd_datum)}` : 'neschválená'}
       </span>
       {material.length > 0 && (
-        <RiadokSuhrn label="Materiál" value={Object.entries(stavyMat).map(([s, n]) => `${s}: ${n}`).join(', ')} />
+        <span className="flex items-center gap-1.5">
+          <span className="text-xs text-gray-400">Materiál:</span>
+          {Object.entries(stavyMat).map(([s, n]) => (
+            <span key={s} className={`text-xs px-1.5 py-0.5 rounded ${STAVY_MATERIALU[s]?.farba || 'bg-gray-700 text-gray-300'}`}>
+              {STAVY_MATERIALU[s]?.label || s}: {n}
+            </span>
+          ))}
+          {najblizsiTermin && (
+            <span className="text-xs text-gray-500">(očakávané dodanie {formatDatum(najblizsiTermin)})</span>
+          )}
+        </span>
       )}
       {platne.length > 0 && (
         <RiadokSuhrn label="Platne" value={`${spraveneP}/${platne.length} hotové`} />
