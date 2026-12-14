@@ -219,9 +219,8 @@ export default function NovaEtapa({
               </div>
             </div>
 
-            {/* BRÁNY / STAV PRIPRAVENOSTI */}
+            {/* ŠTÍTOK A VTD */}
             <div className="border-b pb-4">
-              <h3 className="text-lg font-semibold text-gray-200 mb-4">Brány / stav pripravenosti</h3>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-200 mb-2">Štítok (budova / typ práce)</label>
@@ -239,33 +238,6 @@ export default function NovaEtapa({
                   <input type="date" value={novaEtapa.vtd_datum || ''}
                     onChange={(e) => setNovaEtapa({...novaEtapa, vtd_datum: e.target.value})}
                     className="w-full px-3 py-1.5 border border-gray-600 rounded-lg text-sm" />
-                </div>
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-200 mb-2">
-                    <input type="checkbox" checked={!!novaEtapa.doprava_zabezpecena}
-                      onChange={(e) => setNovaEtapa({...novaEtapa, doprava_zabezpecena: e.target.checked})} />
-                    Doprava zabezpečená
-                  </label>
-                </div>
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-200 mb-2">
-                    <input type="checkbox" checked={!!novaEtapa.material_vyroby_objednany}
-                      onChange={(e) => setNovaEtapa({...novaEtapa, material_vyroby_objednany: e.target.checked})} />
-                    Materiál na výrobu objednaný
-                  </label>
-                  <input type="date" value={novaEtapa.material_vyroby_termin || ''}
-                    onChange={(e) => setNovaEtapa({...novaEtapa, material_vyroby_termin: e.target.value})}
-                    className="w-full px-3 py-1.5 border border-gray-600 rounded-lg text-sm" placeholder="termín dodania" />
-                </div>
-                <div>
-                  <label className="flex items-center gap-2 text-sm font-medium text-gray-200 mb-2">
-                    <input type="checkbox" checked={!!novaEtapa.material_montaze_objednany}
-                      onChange={(e) => setNovaEtapa({...novaEtapa, material_montaze_objednany: e.target.checked})} />
-                    Montážny materiál objednaný
-                  </label>
-                  <input type="date" value={novaEtapa.material_montaze_termin || ''}
-                    onChange={(e) => setNovaEtapa({...novaEtapa, material_montaze_termin: e.target.value})}
-                    className="w-full px-3 py-1.5 border border-gray-600 rounded-lg text-sm" placeholder="termín dodania" />
                 </div>
               </div>
             </div>

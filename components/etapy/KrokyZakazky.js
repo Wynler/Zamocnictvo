@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok } from '../../lib/api/kroky';
+import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE } from '../../lib/api/kroky';
 import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
 import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
 import { nacitajPlatneEtapy } from '../../lib/api/platne';
@@ -35,38 +35,6 @@ function dniMedzi(od, don) {
 function iso(d) {
   return d.toISOString().slice(0, 10);
 }
-
-function kategoriaKroku(nazov) {
-  if (/doprava/i.test(nazov)) return 'doprava';
-  if (/lakov|zinkov/i.test(nazov)) return 'dodavatel';
-  if (/mont[áa][žz]/i.test(nazov)) return 'montaz';
-  return 'vyroba';
-}
-
-const STAVY_PODLA_KATEGORIE = {
-  vyroba: [
-    { key: 'planovane', label: 'Plán' },
-    { key: 'v_procese', label: 'V procese' },
-    { key: 'hotovo', label: 'Ukončené' }
-  ],
-  doprava: [
-    { key: 'nezadane', label: 'Nezadané' },
-    { key: 'objednane', label: 'Objednané' },
-    { key: 'hotovo', label: 'Hotovo' }
-  ],
-  dodavatel: [
-    { key: 'nezadane', label: 'Nezadané' },
-    { key: 'objednane', label: 'Objednané' },
-    { key: 'v_procese', label: 'V procese' },
-    { key: 'pripravene', label: 'Pripravené na odber' }
-  ],
-  montaz: [
-    { key: 'nezadane', label: 'Nezadané' },
-    { key: 'pripravene', label: 'Pripravené' },
-    { key: 'v_procese', label: 'V procese' },
-    { key: 'hotovo', label: 'Ukončené' }
-  ]
-};
 
 const FARBA_STAVU = {
   planovane: 'bg-gray-700 text-gray-400',

@@ -146,7 +146,7 @@ export default function PrehladKapacity() {
   for (const r of riadky) {
     if (!videneEtapy.has(r.etapaId)) {
       videneEtapy.add(r.etapaId);
-      zoskupene.push({ typ: 'etapa', etapaId: r.etapaId, nazov: r.etapaNazov, zakazkaNazov: r.zakazkaNazov, etapaTag: r.etapaTag, chybajucaBrana: r.chybajucaBrana });
+      zoskupene.push({ typ: 'etapa', etapaId: r.etapaId, nazov: r.etapaNazov, zakazkaNazov: r.zakazkaNazov, etapaTag: r.etapaTag, aktualnyKrok: r.aktualnyKrok });
     }
     zoskupene.push({ typ: 'cast', ...r });
   }
@@ -235,9 +235,9 @@ export default function PrehladKapacity() {
                       )}
                     </div>
                     <div className="flex-1 flex items-center">
-                      {r.chybajucaBrana && (
-                        <span className="text-xs font-medium normal-case bg-red-900 text-red-300 px-2 py-0.5 rounded">
-                          Čaká na: {r.chybajucaBrana.label}
+                      {r.aktualnyKrok && (
+                        <span className="text-xs font-medium normal-case bg-blue-900 text-blue-300 px-2 py-0.5 rounded">
+                          {r.aktualnyKrok.nazov}: {r.aktualnyKrok.label}
                         </span>
                       )}
                     </div>

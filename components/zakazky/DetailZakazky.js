@@ -285,13 +285,6 @@ export default function DetailZakazky({
           {zakazka.etapy && zakazka.etapy.length > 0 ? (
             <div className="space-y-3">
               {zakazka.etapy.map(etapa => {
-                const brany = [
-                  { label: 'VTD odsúhlasená', ok: !!etapa.vtd_schvalena },
-                  { label: 'Materiál na výrobu objednaný', ok: !!etapa.material_vyroby_objednany },
-                  { label: 'Montážny materiál objednaný', ok: !!etapa.material_montaze_objednany },
-                  { label: 'Doprava zabezpečená', ok: !!etapa.doprava_zabezpecena },
-                ];
-                const chybajucaBrana = brany.find(b => !b.ok) || null;
                 return (
                   <div
                     key={etapa.id}
@@ -314,15 +307,15 @@ export default function DetailZakazky({
                           {etapa.datumUkoncenia && (
                             <span>📅 {new Date(etapa.datumUkoncenia).toLocaleDateString('sk-SK')}</span>
                           )}
-                          {chybajucaBrana ? (
-                            <span className="text-xs font-medium bg-red-900 text-red-300 px-2 py-0.5 rounded">
-                              Čaká na: {chybajucaBrana.label}
+                          {etapa.aktualnyKrok ? (
+                            <span className="text-xs font-medium bg-blue-900 text-blue-300 px-2 py-0.5 rounded">
+                              {etapa.aktualnyKrok.nazov}: {etapa.aktualnyKrok.label}
                             </span>
-                          ) : (
+                          ) : etapa.etapa_kroky?.length > 0 ? (
                             <span className="text-xs font-medium bg-green-900 text-green-300 px-2 py-0.5 rounded">
-                              Brány OK
+                              Všetky kroky hotové
                             </span>
-                          )}
+                          ) : null}
                         </div>
                         {etapa.spojovaciMaterial && (
                           <p className="text-xs text-gray-400 mt-1.5">

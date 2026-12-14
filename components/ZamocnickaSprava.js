@@ -58,9 +58,7 @@ export default function ZamocnickaSprava() {
     pieskovanie: false, pieskovanieDni: '', montazDni: '',
     popis: '', stav: 'planovane',
     tag: '', vtd_schvalena: false, vtd_datum: '',
-    material_vyroby_objednany: false, material_vyroby_termin: '',
-    material_montaze_objednany: false, material_montaze_termin: '',
-    doprava_zabezpecena: false, montaz_pevny_od: '', montaz_pevny_do: ''
+    montaz_pevny_od: '', montaz_pevny_do: ''
   });
 
   const [novyDielec, setNovyDielec] = useState({
@@ -174,9 +172,7 @@ export default function ZamocnickaSprava() {
         pieskovanie: false, pieskovanieDni: '', montazDni: '',
         popis: '', stav: 'planovane',
         tag: '', vtd_schvalena: false, vtd_datum: '',
-        material_vyroby_objednany: false, material_vyroby_termin: '',
-        material_montaze_objednany: false, material_montaze_termin: '',
-        doprava_zabezpecena: false, montaz_pevny_od: '', montaz_pevny_do: ''
+        montaz_pevny_od: '', montaz_pevny_do: ''
       });
     } catch (error) {
       alert('Chyba pri pridávaní projektu: ' + error.message);

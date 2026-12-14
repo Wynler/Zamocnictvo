@@ -11,18 +11,21 @@ function formatDatum(d) {
 }
 
 function StavBrany({ etapa }) {
-  if (etapa.chybajucaBrana) {
+  if (etapa.aktualnyKrok) {
     return (
-      <span className="text-xs font-medium bg-red-900 text-red-300 px-2 py-0.5 rounded whitespace-nowrap">
-        Čaká na: {etapa.chybajucaBrana.label}
+      <span className="text-xs font-medium bg-blue-900 text-blue-300 px-2 py-0.5 rounded whitespace-nowrap">
+        {etapa.aktualnyKrok.nazov}: {etapa.aktualnyKrok.label}
       </span>
     );
   }
-  return (
-    <span className="text-xs font-medium bg-green-900 text-green-300 px-2 py-0.5 rounded whitespace-nowrap">
-      Brány OK
-    </span>
-  );
+  if (etapa.etapa_kroky?.length > 0) {
+    return (
+      <span className="text-xs font-medium bg-green-900 text-green-300 px-2 py-0.5 rounded whitespace-nowrap">
+        Všetky kroky hotové
+      </span>
+    );
+  }
+  return null;
 }
 
 function SekciaVyroba({ zakazky }) {
