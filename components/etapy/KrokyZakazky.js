@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE } from '../../lib/api/kroky';
+import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE, dovodBlokovania } from '../../lib/api/kroky';
 import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
 import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
 import { nacitajPlatneEtapy } from '../../lib/api/platne';
@@ -45,17 +45,23 @@ const FARBA_STAVU = {
   hotovo: 'bg-green-900 text-green-300'
 };
 
-function StavTlacidlo({ krok, onZmena }) {
+function StavTlacidlo({ krok, kroky, etapa, material, platne, onZmena }) {
   const kategoria = kategoriaKroku(krok.nazov);
   const zoznam = STAVY_PODLA_KATEGORIE[kategoria];
   const aktualnyIdx = Math.max(0, zoznam.findIndex(s => s.key === krok.stav));
   const aktualny = zoznam[aktualnyIdx];
+  const dalsi = zoznam[(aktualnyIdx + 1) % zoznam.length];
+  // cyklenie naspäť na prvý stav (z posledného) nikdy neblokujeme
+  const jeNavratNaZaciatok = aktualnyIdx === zoznam.length - 1;
+  const dovod = jeNavratNaZaciatok ? null : dovodBlokovania(krok, dalsi.key, kroky, etapa, material, platne);
+
   return (
     <button
-      onClick={() => onZmena(krok.id, zoznam[(aktualnyIdx + 1) % zoznam.length].key)}
-      className={`text-xs font-medium px-2 py-0.5 rounded ${FARBA_STAVU[aktualny.key] || FARBA_STAVU.nezadane}`}
+      onClick={() => dovod ? alert('Čaká na: ' + dovod) : onZmena(krok.id, dalsi.key)}
+      title={dovod ? `Čaká na: ${dovod}` : undefined}
+      className={`text-xs font-medium px-2 py-0.5 rounded ${FARBA_STAVU[aktualny.key] || FARBA_STAVU.nezadane} ${dovod ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
-      {aktualny.label}
+      {aktualny.label}{dovod ? ' 🔒' : ''}
     </button>
   );
 }
@@ -167,7 +173,7 @@ function PlatneSuhrn({ platne }) {
   );
 }
 
-function SuhrnVyroba({ etapa, material, platne, progres }) {
+function SuhrnVyroba({ etapa, material, platne, progres, onZmenaVtd }) {
   if (!etapa) return null;
   const stavyMat = material.reduce((acc, m) => { acc[m.stav] = (acc[m.stav] || 0) + 1; return acc; }, {});
   const najblizsiTermin = material
@@ -175,9 +181,12 @@ function SuhrnVyroba({ etapa, material, platne, progres }) {
     .sort((a, b) => new Date(a.termin_dodania) - new Date(b.termin_dodania))[0]?.termin_dodania;
   return (
     <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
-      <span className={`text-xs px-2 py-0.5 rounded ${etapa.vtd_schvalena ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
+      <button
+        onClick={() => onZmenaVtd(!etapa.vtd_schvalena)}
+        className={`text-xs px-2 py-0.5 rounded ${etapa.vtd_schvalena ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}
+      >
         VTD {etapa.vtd_schvalena ? `schválená ${formatDatum(etapa.vtd_datum)}` : 'neschválená'}
-      </span>
+      </button>
       {material.length > 0 && (
         <span className="flex items-center gap-1.5">
           <span className="text-xs text-gray-400">Materiál:</span>
@@ -197,7 +206,7 @@ function SuhrnVyroba({ etapa, material, platne, progres }) {
   );
 }
 
-function SuhrnMontaz({ etapa, spojovaci, onZmenaVykresov }) {
+function SuhrnMontaz({ etapa, spojovaci, onZmenaVykresov, onZmenaSkladu }) {
   if (!etapa) return null;
   const potrebne = spojovaci.potrebne;
   const riadkov = potrebne ? potrebne.split('\n').filter(Boolean).length : 0;
@@ -208,6 +217,12 @@ function SuhrnMontaz({ etapa, spojovaci, onZmenaVykresov }) {
         className={`text-xs px-2 py-0.5 rounded ${etapa.montazne_vykresy_pripravene ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}
       >
         Montážne výkresy {etapa.montazne_vykresy_pripravene ? 'pripravené' : 'nepripravené'}
+      </button>
+      <button
+        onClick={() => onZmenaSkladu(!etapa.spojovaci_sklad)}
+        className={`text-xs px-2 py-0.5 rounded ${etapa.spojovaci_sklad ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}
+      >
+        Spojovací materiál {etapa.spojovaci_sklad ? 'na sklade' : 'nie je na sklade'}
       </button>
       {riadkov > 0 && <RiadokSuhrn label="Spojovací materiál" value={`${riadkov} položiek v zozname`} />}
       {spojovaci.objednanie && <RiadokSuhrn label="Objednanie SM" value="zadané" />}
@@ -285,6 +300,24 @@ export default function KrokyZakazky({ etapaId }) {
     }
   }
 
+  async function handleZmenaSkladu(hodnota) {
+    try {
+      await aktualizujPolia(etapaId, { spojovaci_sklad: hodnota });
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  async function handleZmenaVtd(hodnota) {
+    try {
+      await aktualizujPolia(etapaId, { vtd_schvalena: hodnota, vtd_datum: hodnota ? new Date().toISOString().slice(0, 10) : null });
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
   async function handleVymazat(id) {
     if (!confirm('Vymazať krok?')) return;
     try {
@@ -348,7 +381,7 @@ export default function KrokyZakazky({ etapaId }) {
               return (
                 <div key={k.id} className="bg-gray-900 rounded-lg p-3 flex flex-wrap items-center gap-3">
                   <span className="font-medium text-gray-100">{k.nazov}</span>
-                  <StavTlacidlo krok={k} onZmena={handleZmenaStavu} />
+                  <StavTlacidlo krok={k} kroky={kroky} etapa={etapaDetail} material={material} platne={platne} onZmena={handleZmenaStavu} />
 
                   <span className="text-xs text-gray-400">
                     {k.dodavatelNazov ? `Dodávateľ: ${k.dodavatelNazov}` : 'My'}
@@ -385,10 +418,10 @@ export default function KrokyZakazky({ etapaId }) {
                   {k.poznamka && <p className="text-xs text-gray-500 w-full">{k.poznamka}</p>}
 
                   {/^v[ýy]roba$/i.test(k.nazov) && (
-                    <SuhrnVyroba etapa={etapaDetail} material={material} platne={platne} progres={progres} />
+                    <SuhrnVyroba etapa={etapaDetail} material={material} platne={platne} progres={progres} onZmenaVtd={handleZmenaVtd} />
                   )}
                   {/^mont[áa][žz]$/i.test(k.nazov) && (
-                    <SuhrnMontaz etapa={etapaDetail} spojovaci={spojovaci} onZmenaVykresov={handleZmenaVykresov} />
+                    <SuhrnMontaz etapa={etapaDetail} spojovaci={spojovaci} onZmenaVykresov={handleZmenaVykresov} onZmenaSkladu={handleZmenaSkladu} />
                   )}
                 </div>
               );
