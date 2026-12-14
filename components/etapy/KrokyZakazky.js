@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok } from '../../lib/api/kroky';
 import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
-import { nacitajKrokyEtapy } from '../../lib/api/etapyKroky';
+import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
 import { nacitajPlatneEtapy } from '../../lib/api/platne';
 import { nacitajZoznamyEtapy } from '../../lib/api/spojovaciZoznamy';
 import { nacitajProgresEtapy } from '../../lib/api/progres';
@@ -201,15 +201,18 @@ function SuhrnVyroba({ etapa, material, platne, progres }) {
   );
 }
 
-function SuhrnMontaz({ etapa, spojovaci }) {
+function SuhrnMontaz({ etapa, spojovaci, onZmenaVykresov }) {
   if (!etapa) return null;
   const potrebne = spojovaci.potrebne;
   const riadkov = potrebne ? potrebne.split('\n').filter(Boolean).length : 0;
   return (
     <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
-      <span className={`text-xs px-2 py-0.5 rounded ${etapa.montazne_vykresy_pripravene ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
+      <button
+        onClick={() => onZmenaVykresov(!etapa.montazne_vykresy_pripravene)}
+        className={`text-xs px-2 py-0.5 rounded ${etapa.montazne_vykresy_pripravene ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}
+      >
         Montážne výkresy {etapa.montazne_vykresy_pripravene ? 'pripravené' : 'nepripravené'}
-      </span>
+      </button>
       {riadkov > 0 && <RiadokSuhrn label="Spojovací materiál" value={`${riadkov} položiek v zozname`} />}
       {spojovaci.objednanie && <RiadokSuhrn label="Objednanie SM" value="zadané" />}
     </div>
@@ -271,6 +274,15 @@ export default function KrokyZakazky({ etapaId }) {
   async function handleZmenaStavu(id, novyStav) {
     try {
       await aktualizujKrok(id, { stav: novyStav });
+      await nacitaj();
+    } catch (err) {
+      alert('Chyba: ' + err.message);
+    }
+  }
+
+  async function handleZmenaVykresov(hodnota) {
+    try {
+      await aktualizujPolia(etapaId, { montazne_vykresy_pripravene: hodnota });
       await nacitaj();
     } catch (err) {
       alert('Chyba: ' + err.message);
@@ -380,7 +392,7 @@ export default function KrokyZakazky({ etapaId }) {
                     <SuhrnVyroba etapa={etapaDetail} material={material} platne={platne} progres={progres} />
                   )}
                   {/^mont[áa][žz]$/i.test(k.nazov) && (
-                    <SuhrnMontaz etapa={etapaDetail} spojovaci={spojovaci} />
+                    <SuhrnMontaz etapa={etapaDetail} spojovaci={spojovaci} onZmenaVykresov={handleZmenaVykresov} />
                   )}
                 </div>
               );
