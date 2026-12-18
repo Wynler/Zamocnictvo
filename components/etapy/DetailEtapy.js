@@ -372,16 +372,9 @@ export default function DetailEtapy({
                       onChange={(e) => setEditovanaEtapa({...editovanaEtapa, popis: e.target.value})}
                       rows={3} className="w-full px-4 py-2 border border-gray-600 rounded-lg" />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-200 mb-2">Stav projektu</label>
-                    <select value={editovanaEtapa.stav}
-                      onChange={(e) => setEditovanaEtapa({...editovanaEtapa, stav: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-600 rounded-lg">
-                      {Object.entries(stavyEtap).map(([hodnota, {label}]) => (
-                        <option key={hodnota} value={hodnota}>{label}</option>
-                      ))}
-                    </select>
-                  </div>
+                  <p className="text-xs text-gray-500">
+                    Stav projektu sa počíta automaticky z Priebehu zákazky (plán → výroba → povrchová úprava → montáž → dokončené), nedá sa nastaviť ručne.
+                  </p>
                 </div>
               </div>
 

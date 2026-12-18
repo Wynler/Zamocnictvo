@@ -12,14 +12,6 @@ export default function NovaEtapa({
   onPridat,
   onZrusit
 }) {
-  const stavyEtap = {
-    'planovane': { label: 'Plánované', farba: 'bg-gray-700 text-gray-200' },
-    'vyroba': { label: 'Výroba', farba: 'bg-blue-900 text-blue-300' },
-    'povrchovaUprava': { label: 'Povrchová úprava', farba: 'bg-purple-900 text-purple-300' },
-    'montaz': { label: 'Montáž', farba: 'bg-orange-900 text-orange-300' },
-    'dokoncene': { label: 'Dokončené', farba: 'bg-green-900 text-green-300' }
-  };
-
   const plan = vypocitajVyrobnyPlan(novaEtapa);
 
   return (
@@ -287,17 +279,6 @@ export default function NovaEtapa({
                 rows={4} className="w-full px-4 py-2 border border-gray-600 rounded-lg" />
             </div>
 
-            {/* STAV */}
-            <div>
-              <label className="block text-sm font-medium text-gray-200 mb-2">Stav etapy</label>
-              <select value={novaEtapa.stav}
-                onChange={(e) => setNovaEtapa({...novaEtapa, stav: e.target.value})}
-                className="w-full px-4 py-2 border border-gray-600 rounded-lg">
-                {Object.entries(stavyEtap).map(([hodnota, {label}]) => (
-                  <option key={hodnota} value={hodnota}>{label}</option>
-                ))}
-              </select>
-            </div>
           </div>
 
           <div className="flex gap-3 mt-6">
