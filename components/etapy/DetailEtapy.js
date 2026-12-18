@@ -8,6 +8,7 @@ import MaterialEtapy from './MaterialEtapy';
 import PlatneEtapy from './PlatneEtapy';
 import KrokyZakazky from './KrokyZakazky';
 import SpojovaciMaterialEtapa from './SpojovaciMaterialEtapa';
+import DokumentyZoznam from '../dokumenty/DokumentyZoznam';
 import { vypocitajVyrobnyPlan, ZINKOVANIE_DNI, FARBA_DNI, PIESKOVANIE_DNI_DEFAULT } from '../../lib/planovanie/vyrobnyPlan';
 import { iso } from '../../lib/planovanie/kalendar';
 
@@ -472,6 +473,9 @@ export default function DetailEtapy({
 
           {/* PLATNE */}
           {!editujemEtapu && <PlatneEtapy etapaId={aktualnaEtapa.id} />}
+
+          {/* DOKUMENTY (rozpočet, VTD, montážka) */}
+          {!editujemEtapu && <DokumentyZoznam etapaId={aktualnaEtapa.id} typy={['rozpocet', 'vtd', 'montazka']} />}
 
           {!editujemEtapu && (aktualnaEtapa.montaz_pevny_od || aktualnaEtapa.montaz_pevny_do) && (
             <p className="text-xs text-gray-400 mt-2">

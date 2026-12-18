@@ -1,4 +1,5 @@
 import { ArrowLeft, Plus, Edit, Wrench } from 'lucide-react';
+import DokumentyZoznam from '../dokumenty/DokumentyZoznam';
 
 export default function DetailZakazky({ 
   zakazka,
@@ -265,6 +266,7 @@ export default function DetailZakazky({
               )}
             </>
           )}
+          {!editujemZakazku && <DokumentyZoznam zakazkaId={zakazka.id} typy={['rozpocet']} />}
         </div>
 
         {/* ETAPY */}
