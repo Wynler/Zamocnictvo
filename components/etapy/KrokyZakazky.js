@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE, dovodBlokovania } from '../../lib/api/kroky';
+import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE, dovodBlokovania, aktualnyKrokEtapy } from '../../lib/api/kroky';
 import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
 import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
 import { nacitajPlatneEtapy } from '../../lib/api/platne';
@@ -241,6 +241,7 @@ export default function KrokyZakazky({ etapaId }) {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [novy, setNovy] = useState(PRAZDNY);
+  const [rozbalene, setRozbalene] = useState(false);
 
   useEffect(() => { nacitaj(); }, [etapaId]);
 
@@ -331,17 +332,35 @@ export default function KrokyZakazky({ etapaId }) {
   if (loading) return null;
 
   const sPlanom = kroky.filter(k => k.planovany_od);
+  const aktualny = aktualnyKrokEtapy(kroky);
 
   return (
     <div className="mt-4 pt-4 border-t">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase">Priebeh zákazky</h3>
-        <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
-          <Plus size={14} /> Pridať krok
+        <button onClick={() => setRozbalene(v => !v)} className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-gray-400 uppercase">Priebeh zákazky {rozbalene ? '▾' : '▸'}</h3>
+          {!rozbalene && (
+            aktualny ? (
+              <span className="text-xs font-medium px-2 py-0.5 rounded bg-blue-900 text-blue-300">
+                {aktualny.nazov}: {aktualny.label}
+              </span>
+            ) : kroky.length > 0 ? (
+              <span className="text-xs font-medium px-2 py-0.5 rounded bg-green-900 text-green-300">
+                Všetky kroky hotové
+              </span>
+            ) : (
+              <span className="text-xs text-gray-600">žiadne kroky</span>
+            )
+          )}
         </button>
+        {rozbalene && (
+          <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
+            <Plus size={14} /> Pridať krok
+          </button>
+        )}
       </div>
 
-      {showForm && (
+      {rozbalene && showForm && (
         <div className="bg-gray-900 rounded-lg p-3 mb-3 grid md:grid-cols-7 gap-2">
           <select value={novy.nazov} onChange={e => setNovy({ ...novy, nazov: e.target.value })}
             className="px-2 py-1.5 border border-gray-600 rounded text-sm">
@@ -365,7 +384,7 @@ export default function KrokyZakazky({ etapaId }) {
         </div>
       )}
 
-      {kroky.length === 0 ? (
+      {rozbalene && (kroky.length === 0 ? (
         <p className="text-sm text-gray-500">Zatiaľ žiadne kroky — povedz mi cez chat, čo sa tejto zákazky týka (výroba, zinkovňa, lakovňa, doprava, montáž...).</p>
       ) : (
         <>
@@ -428,7 +447,7 @@ export default function KrokyZakazky({ etapaId }) {
             })}
           </div>
         </>
-      )}
+      ))}
     </div>
   );
 }
