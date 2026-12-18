@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react';
-import { Check } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { nacitajPlatneEtapy, prepniSpravene } from '../../lib/api/platne';
 
 function formatDatum(d) {
@@ -68,9 +68,12 @@ export default function PlatneEtapy({ etapaId }) {
 
   return (
     <div className="mt-4 pt-4 border-t">
-      <button onClick={() => setRozbalene(v => !v)} className="flex items-center gap-2 mb-2 flex-wrap">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase">Platne {rozbalene ? '▾' : '▸'}</h3>
-        <SuhrnStavov platne={platne} />
+      <button onClick={() => setRozbalene(v => !v)} className="flex items-center gap-2 mb-2 flex-wrap text-left">
+        {rozbalene ? <ChevronDown size={16} className="text-gray-400" /> : <ChevronRight size={16} className="text-gray-400" />}
+        <h3 className="text-sm font-semibold text-gray-400 uppercase">Platne</h3>
+        <div className="flex flex-wrap gap-1.5 ml-2">
+          <SuhrnStavov platne={platne} />
+        </div>
       </button>
 
       {rozbalene && (

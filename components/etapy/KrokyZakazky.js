@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
 import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE, dovodBlokovania, aktualnyKrokEtapy } from '../../lib/api/kroky';
 import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
 import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
@@ -337,21 +337,24 @@ export default function KrokyZakazky({ etapaId }) {
   return (
     <div className="mt-4 pt-4 border-t">
       <div className="flex items-center justify-between mb-3">
-        <button onClick={() => setRozbalene(v => !v)} className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-gray-400 uppercase">Priebeh zákazky {rozbalene ? '▾' : '▸'}</h3>
-          {!rozbalene && (
-            aktualny ? (
-              <span className="text-xs font-medium px-2 py-0.5 rounded bg-blue-900 text-blue-300">
-                {aktualny.nazov}: {aktualny.label}
-              </span>
-            ) : kroky.length > 0 ? (
-              <span className="text-xs font-medium px-2 py-0.5 rounded bg-green-900 text-green-300">
-                Všetky kroky hotové
-              </span>
-            ) : (
-              <span className="text-xs text-gray-600">žiadne kroky</span>
-            )
-          )}
+        <button onClick={() => setRozbalene(v => !v)} className="flex items-center gap-2 text-left">
+          {rozbalene ? <ChevronDown size={16} className="text-gray-400" /> : <ChevronRight size={16} className="text-gray-400" />}
+          <h3 className="text-sm font-semibold text-gray-400 uppercase">Priebeh zákazky</h3>
+          <div className="flex flex-wrap gap-1.5 ml-2">
+            {!rozbalene && (
+              aktualny ? (
+                <span className="text-xs font-medium px-2 py-0.5 rounded bg-blue-900 text-blue-300">
+                  {aktualny.nazov}: {aktualny.label}
+                </span>
+              ) : kroky.length > 0 ? (
+                <span className="text-xs font-medium px-2 py-0.5 rounded bg-green-900 text-green-300">
+                  Všetky kroky hotové
+                </span>
+              ) : (
+                <span className="text-xs text-gray-600">žiadne kroky</span>
+              )
+            )}
+          </div>
         </button>
         {rozbalene && (
           <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300">
