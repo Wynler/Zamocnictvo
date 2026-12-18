@@ -19,6 +19,7 @@ import Timeline from './timeline/Timeline';
 import Todolist from './todolist/Todolist';
 import Kontakty from './kontakty/Kontakty';
 import MaterialObjednavky from './material/MaterialObjednavky';
+import Objednavky from './objednavky/Objednavky';
 import PlatneObjednavky from './material/PlatneObjednavky';
 
 export default function ZamocnickaSprava() {
@@ -273,6 +274,7 @@ export default function ZamocnickaSprava() {
         onTodolist={() => setZobrazenie('todolist')}
         onKontakty={() => setZobrazenie('kontakty')}
         onMaterial={() => setZobrazenie('material')}
+        onObjednavky={() => setZobrazenie('objednavky')}
         onPlatne={() => setZobrazenie('platne')}
         onDetailZakazky={(zakazka) => {
           setAktualnaZakazka(zakazka);
@@ -318,6 +320,12 @@ export default function ZamocnickaSprava() {
   if (zobrazenie === 'platne') {
     return (
       <PlatneObjednavky onSpat={() => setZobrazenie('zoznam')} />
+    );
+  }
+
+  if (zobrazenie === 'objednavky') {
+    return (
+      <Objednavky onSpat={() => setZobrazenie('zoznam')} />
     );
   }
 
