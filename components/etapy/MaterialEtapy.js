@@ -64,7 +64,7 @@ export default function MaterialEtapy({ etapaId }) {
   return (
     <div className="mt-4 pt-4 border-t">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase">Materiál na objednanie</h3>
+        <h3 className="text-sm font-semibold text-gray-400 uppercase">Materiál</h3>
         <button onClick={handleKopirovatDopyt} className="flex items-center gap-1 text-xs text-gray-300 hover:text-gray-100">
           <Copy size={14} /> Kopírovať dopyt
         </button>

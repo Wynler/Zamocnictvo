@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronRight, Check } from 'lucide-react';
 import { nacitajKroky, pridajKrok, aktualizujKrok, vymazKrok, kategoriaKroku, STAVY_PODLA_KATEGORIE, dovodBlokovania, aktualnyKrokEtapy } from '../../lib/api/kroky';
 import { nacitajDodavatelovNaVyber, nacitajMaterialEtapy } from '../../lib/api/materialObjednavky';
 import { nacitajKrokyEtapy, aktualizujPolia } from '../../lib/api/etapyKroky';
@@ -135,12 +135,35 @@ function RiadokSuhrn({ label, value }) {
   );
 }
 
-const STAVY_MATERIALU = {
-  chyba: { label: 'Chýba', farba: 'bg-red-900 text-red-300' },
-  dopyt: { label: 'Dopyt', farba: 'bg-yellow-900 text-yellow-300' },
-  objednany: { label: 'Objednaný', farba: 'bg-blue-900 text-blue-300' },
-  dodany: { label: 'Dodaný', farba: 'bg-green-900 text-green-300' }
-};
+function Odznak({ label, ok }) {
+  return (
+    <span className={`text-xs font-medium px-2 py-0.5 rounded flex items-center gap-1 ${ok ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
+      {ok && <Check size={11} />} {label}
+    </span>
+  );
+}
+
+const PORADIE_STAVU_MATERIALU = { chyba: 0, dopyt: 1, objednany: 2, dodany: 3 };
+
+function MaterialSuhrn({ material }) {
+  if (material.length === 0) return null;
+  const vsetkyAspon = (min) => material.every(m => (PORADIE_STAVU_MATERIALU[m.stav] ?? 0) >= min);
+  const najblizsiTermin = material
+    .filter(m => m.stav === 'objednany' && m.termin_dodania)
+    .sort((a, b) => new Date(a.termin_dodania) - new Date(b.termin_dodania))[0]?.termin_dodania;
+  return (
+    <span className="flex items-center gap-1.5 flex-wrap">
+      <span className="text-xs text-gray-400">Materiál:</span>
+      <Odznak label="Definovaný" ok={material.length > 0} />
+      <Odznak label="Dopyt" ok={vsetkyAspon(1)} />
+      <Odznak label="Objednaný" ok={vsetkyAspon(2)} />
+      <Odznak label="Skladom" ok={vsetkyAspon(3)} />
+      {najblizsiTermin && (
+        <span className="text-xs text-gray-500">(očakávané dodanie {formatDatum(najblizsiTermin)})</span>
+      )}
+    </span>
+  );
+}
 
 function stavPlatne(p) {
   if (!p.zadane_datum) return 'nezadane';
@@ -175,10 +198,6 @@ function PlatneSuhrn({ platne }) {
 
 function SuhrnVyroba({ etapa, material, platne, progres, onZmenaVtd }) {
   if (!etapa) return null;
-  const stavyMat = material.reduce((acc, m) => { acc[m.stav] = (acc[m.stav] || 0) + 1; return acc; }, {});
-  const najblizsiTermin = material
-    .filter(m => m.stav === 'objednany' && m.termin_dodania)
-    .sort((a, b) => new Date(a.termin_dodania) - new Date(b.termin_dodania))[0]?.termin_dodania;
   return (
     <div className="w-full flex flex-wrap items-center gap-3 mt-1 pt-2 border-t border-gray-800">
       <button
@@ -187,19 +206,7 @@ function SuhrnVyroba({ etapa, material, platne, progres, onZmenaVtd }) {
       >
         VTD {etapa.vtd_schvalena ? `schválená ${formatDatum(etapa.vtd_datum)}` : 'neschválená'}
       </button>
-      {material.length > 0 && (
-        <span className="flex items-center gap-1.5">
-          <span className="text-xs text-gray-400">Materiál:</span>
-          {Object.entries(stavyMat).map(([s, n]) => (
-            <span key={s} className={`text-xs px-1.5 py-0.5 rounded ${STAVY_MATERIALU[s]?.farba || 'bg-gray-700 text-gray-300'}`}>
-              {STAVY_MATERIALU[s]?.label || s}: {n}
-            </span>
-          ))}
-          {najblizsiTermin && (
-            <span className="text-xs text-gray-500">(očakávané dodanie {formatDatum(najblizsiTermin)})</span>
-          )}
-        </span>
-      )}
+      <MaterialSuhrn material={material} />
       <PlatneSuhrn platne={platne} />
       <RiadokSuhrn label="Progres výroby" value={`${progres}%`} />
     </div>
