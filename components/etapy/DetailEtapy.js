@@ -10,6 +10,7 @@ import KrokyZakazky from './KrokyZakazky';
 import SpojovaciMaterialEtapa from './SpojovaciMaterialEtapa';
 import DokumentyZoznam from '../dokumenty/DokumentyZoznam';
 import ObjednavkyEtapy from './ObjednavkyEtapy';
+import NakladyEtapy from './NakladyEtapy';
 import { vypocitajVyrobnyPlan, ZINKOVANIE_DNI, FARBA_DNI, PIESKOVANIE_DNI_DEFAULT } from '../../lib/planovanie/vyrobnyPlan';
 import { iso } from '../../lib/planovanie/kalendar';
 
@@ -470,6 +471,9 @@ export default function DetailEtapy({
 
           {/* OBJEDNÁVKY (sklo, HPL, farba, spotrebný materiál...) */}
           {!editujemEtapu && <ObjednavkyEtapy etapaId={aktualnaEtapa.id} />}
+
+          {/* NÁKLADY (doprava/povrchová úprava medzi miestami, plán vs realita) */}
+          {!editujemEtapu && <NakladyEtapy etapaId={aktualnaEtapa.id} />}
 
           {/* DOKUMENTY (rozpočet, VTD, montážka) */}
           {!editujemEtapu && <DokumentyZoznam etapaId={aktualnaEtapa.id} typy={['rozpocet', 'vtd', 'montazka']} />}
